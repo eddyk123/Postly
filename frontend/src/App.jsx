@@ -4,7 +4,8 @@ import { AuthProvider } from "./pages/AuthContext";
 import Home from "./pages/Home"
 import Navbar from './pages/Navbar';
 import Register from './pages/Register';
-import Login from './pages/Login'
+import Login from './pages/Login';
+import Profile from './pages/Profile';
 
 function App() {
 
@@ -18,6 +19,7 @@ function App() {
        <Route index element={<Home />} />
        <Route path="login" element={<Login />} />
        <Route path="register" element={<Register />} />
+       <Route path="profile" element={<Profile />}/>
      </Route>
    </Routes>
    </BrowserRouter> 

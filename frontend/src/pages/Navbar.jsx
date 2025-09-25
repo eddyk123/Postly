@@ -35,6 +35,7 @@ export default function Navbar() {
       setLoggedIn(false);
       setUsername("");
       setIsProfileDropdownOpen(false);
+     
     }
   };
 
