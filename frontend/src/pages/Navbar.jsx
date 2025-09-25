@@ -1,4 +1,4 @@
-import React, { useState, useContext } from "react";
+import React, { useState, useContext, useRef, useEffect } from "react";
 import { Outlet, Link, NavLink, useLocation } from "react-router-dom";
 import "../styles/Navbar.css";
 import { AuthContext } from "./AuthContext";
@@ -8,6 +8,23 @@ export default function Navbar() {
   const { loggedIn, username, setLoggedIn, setUsername } = useContext(AuthContext);
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
   const location = useLocation();
+
+  const navRef = useRef(null);
+
+  useEffect(() => {
+    const calculateHeight = () => {
+      if (navRef.current) {
+        const height = navRef.current.offsetHeight;
+        document.documentElement.style.setProperty('--navbar-height', `${height}px`);
+      }
+    }
+    calculateHeight();
+
+    // also on window resize
+    window.addEventListener('resize', calculateHeight);
+    return () => window.removeEventListener('resize', calculateHeight);
+  }, [loggedIn, username, location, isProfileDropdownOpen]);
+
 
   const handleProfileClick = () => {
     setIsProfileDropdownOpen(!isProfileDropdownOpen);
@@ -40,10 +57,19 @@ export default function Navbar() {
 
   return (
     <>
-      <nav>
+      <nav ref={navRef}>
         <ul className="nav-left">
           <li>
             <NavLink to="/">Home</NavLink>
+          </li>
+          <li>
+            <NavLink to="/post-task">Post A Task</NavLink>
+          </li>
+          <li>
+            <NavLink to="/tasks">Browse Tasks</NavLink>
+          </li>
+          <li>
+            <NavLink to="/my-tasks">My Tasks</NavLink>
           </li>
         </ul>
 

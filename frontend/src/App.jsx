@@ -5,6 +5,9 @@ import Home from "./pages/Home"
 import Navbar from './pages/Navbar';
 import Register from './pages/Register';
 import Login from './pages/Login'
+import Tasks from './pages/BrowseTasks'
+import PostTask from './pages/PostTask'
+import MyTasks from './pages/MyTasks'
 
 function App() {
 
@@ -18,6 +21,9 @@ function App() {
        <Route index element={<Home />} />
        <Route path="login" element={<Login />} />
        <Route path="register" element={<Register />} />
+       <Route path="tasks" element={<Tasks />} /> 
+       <Route path="post-task" element={<PostTask />} />
+       <Route path="my-tasks" element={<MyTasks />} />
      </Route>
    </Routes>
    </BrowserRouter> 

@@ -61,8 +61,8 @@ nav ul{
   }
 
   main {
-    padding-top: 64px; 
-    min-height: calc(100vh - 64px);
+    padding-top: var(--navbar-height, 64px); 
+    min-height: calc(100vh - var(--navbar-height, 64px));
   }
   
 
