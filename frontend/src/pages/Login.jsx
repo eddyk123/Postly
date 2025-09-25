@@ -79,7 +79,7 @@ export default function Login() {
     {successMessage && <p className="success-message">{successMessage}</p>}
 
     <div className="login-form">
-      <h2>Login:</h2>
+      <h2>Login</h2>
       <form onSubmit={handleSubmit}>
         <div className="form-group">
           <label>Email:</label>
