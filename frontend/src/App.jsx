@@ -8,6 +8,7 @@ import Login from './pages/Login'
 import Tasks from './pages/BrowseTasks'
 import PostTask from './pages/PostTask'
 import MyTasks from './pages/MyTasks'
+import Profile from './pages/Profile';
 
 function App() {
 
@@ -24,6 +25,7 @@ function App() {
        <Route path="tasks" element={<Tasks />} /> 
        <Route path="post-task" element={<PostTask />} />
        <Route path="my-tasks" element={<MyTasks />} />
+       <Route path="profile" element={<Profile />}/>
      </Route>
    </Routes>
    </BrowserRouter> 

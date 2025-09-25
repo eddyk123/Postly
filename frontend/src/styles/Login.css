@@ -83,6 +83,7 @@
   
   /* Styles for the success and error messages */
   .success-message {
+    position: absolute;
     color: #28a745;
     background-color: #d4edda;
     border: 1px solid #c3e6cb;
@@ -93,6 +94,7 @@
   }
   
   .error-message {
+    position: absolute;
     color: #dc3545;
     background-color: #f8d7da;
     border: 1px solid #f5c6cb;
@@ -100,6 +102,7 @@
     border-radius: 4px;
     margin-bottom: 15px;
     text-align: center;
+    top: 77px;
   }
 
   

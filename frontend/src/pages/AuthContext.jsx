@@ -26,7 +26,6 @@ export const AuthProvider = ({ children }) => {
         } else {
           setLoggedIn(false);
           setUsername("");
-          
         }
       } catch (error) {
         setLoggedIn(false);
@@ -45,3 +44,5 @@ export const AuthProvider = ({ children }) => {
     </AuthContext.Provider>
   );
 };
+
+
