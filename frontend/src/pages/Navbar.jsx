@@ -93,8 +93,10 @@ export default function Navbar() {
               <button onClick={handleProfileClick}>{username} ⌄</button>
               {isProfileDropdownOpen && (
                 <div className="profile-dropdown">
-                  <Link to="/profile">View Profile</Link>
+                  <Link to="/profile" onClick={handleProfileClick}>View Profile</Link>
+                  <Link to="/settings" onClick={handleProfileClick}> Settings </Link>
                   <button onClick={handleLogout}>Logout</button>
+                
                 </div>
               )}
             </li>
