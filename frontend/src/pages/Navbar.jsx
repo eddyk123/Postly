@@ -5,7 +5,7 @@ import { AuthContext } from "./AuthContext";
 import axios from "axios";
 
 export default function Navbar() {
-  const { loggedIn, username, setLoggedIn, setUsername } = useContext(AuthContext);
+  const { loggedIn, username, logout } = useContext(AuthContext);
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
   const location = useLocation();
 
@@ -46,13 +46,9 @@ export default function Navbar() {
     } catch (error) {
       console.error("Failed to logout", error.response?.data || error.message);
     } finally {
-      // Always clear tokens locally
-      localStorage.removeItem("accessToken");
-      localStorage.removeItem("refreshToken");
-      setLoggedIn(false);
-      setUsername("");
+      // Use the logout function from context
+      logout();
       setIsProfileDropdownOpen(false);
-     
     }
   };
 

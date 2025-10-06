@@ -10,6 +10,7 @@ urlpatterns = [
     path("token/refresh/", TokenRefreshView.as_view(), name="token-refresh"),
     path("user/", UserInfoAPIView.as_view(), name="user-info"),
     path("delete-account/", DeleteUserAPIView.as_view(), name="delete-account"),
+    path('update/', UserUpdateAPIView.as_view(), name='user-update'),
 
 
 ]

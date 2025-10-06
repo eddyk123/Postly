@@ -6,15 +6,17 @@ export const AuthContext = createContext();
 export const AuthProvider = ({ children }) => {
   const [loggedIn, setLoggedIn] = useState(false);
   const [username, setUsername] = useState("");
+  const [token, setToken] = useState("");
 
   useEffect(() => {
     const checkLoggedInUser = async () => {
       try {
-        const token = localStorage.getItem("accessToken");
-        if (token) {
+        const storedToken = localStorage.getItem("accessToken");
+        if (storedToken) {
+          setToken(storedToken);
           const config = {
             headers: {
-              Authorization: `Bearer ${token}`,
+              Authorization: `Bearer ${storedToken}`,
             },
           };
           const response = await axios.get(
@@ -26,19 +28,49 @@ export const AuthProvider = ({ children }) => {
         } else {
           setLoggedIn(false);
           setUsername("");
+          setToken("");
         }
       } catch (error) {
+        console.error("Auth check failed:", error);
         setLoggedIn(false);
         setUsername("");
+        setToken("");
+        // Clear invalid token
+        localStorage.removeItem("accessToken");
+        localStorage.removeItem("refreshToken");
       }
     };
 
     checkLoggedInUser();
   }, []);
 
+  const login = (accessToken, refreshToken, userData) => {
+    localStorage.setItem("accessToken", accessToken);
+    localStorage.setItem("refreshToken", refreshToken);
+    setToken(accessToken);
+    setLoggedIn(true);
+    setUsername(userData.username);
+  };
+
+  const logout = () => {
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("refreshToken");
+    setToken("");
+    setLoggedIn(false);
+    setUsername("");
+  };
+
   return (
     <AuthContext.Provider
-      value={{ loggedIn, setLoggedIn, username, setUsername }}
+      value={{ 
+        loggedIn, 
+        setLoggedIn, 
+        username, 
+        setUsername, 
+        token, 
+        login, 
+        logout 
+      }}
     >
       {children}
     </AuthContext.Provider>
