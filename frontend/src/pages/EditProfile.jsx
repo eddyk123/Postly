@@ -8,7 +8,7 @@ const BACKEND_URL = "http://127.0.0.1:8000";
 
 export default function EditProfile() {
   const navigate = useNavigate();
-  const { loggedIn, token } = useContext(AuthContext);
+  const { loggedIn, token, isLoading } = useContext(AuthContext);
   const [successMessage, setSuccessMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
 
@@ -26,9 +26,13 @@ export default function EditProfile() {
 
 
   useEffect(() => {
+    // Don't redirect while auth is still loading
+    if (isLoading) return;
+    
+    // Only redirect if we're sure the user is not logged in (after auth check is complete)
     if (!loggedIn) {
       navigate("/");
-    } else {
+    } else if (loggedIn && token) {
       axios
         .get(`${BACKEND_URL}/api/user/`, {
           headers: { Authorization: `Bearer ${token}` },
@@ -55,10 +59,10 @@ export default function EditProfile() {
         })
         .catch((err) => {
           console.error("Error loading profile:", err);
-          setMessage("Error loading profile");
+          setErrorMessage("Error loading profile");
         });
     }
-  }, [loggedIn, navigate, token]);
+  }, [loggedIn, navigate, token, isLoading]);
 
   const handleChange = (e) => {
     const { name, value, files } = e.target;
@@ -75,7 +79,7 @@ export default function EditProfile() {
 
     // Validate passwords
     if (formData.password && formData.password !== formData.password_confirm) {
-      setMessage("Passwords do not match!");
+      setErrorMessage("Passwords do not match!");
       return;
     }
 
@@ -112,7 +116,7 @@ export default function EditProfile() {
     }
 
     if (!hasChanges) {
-      setMessage("No changes to save.");
+      setErrorMessage("No changes to save.");
       return;
     }
 
@@ -125,21 +129,26 @@ export default function EditProfile() {
       });
     
       setSuccessMessage("Profile updated successfully!");
-      setErrorMessage(""); // clear any previous error
+       setErrorMessage(""); // clear any previous error
     
       // Update original data
+      const updatedProfilePhotoUrl = response.data.profile_photo ? `${BACKEND_URL}${response.data.profile_photo}` : null;
       setOriginalData({
         ...originalData,
         ...response.data,
-        profile_photo: response.data.profile_photo ? `${BACKEND_URL}${response.data.profile_photo}` : null
+        profile_photo: updatedProfilePhotoUrl
       });
     
-      // Clear password fields
+      // Update formData with new profile photo URL and clear password fields
       setFormData(prev => ({
         ...prev,
+        profile_photo: updatedProfilePhotoUrl,
         password: "",
         password_confirm: ""
       }));
+
+      // Clear preview since we now have the actual uploaded photo
+      setPreview(null);
     
     } catch (error) {
       console.error("Update failed:", error);
@@ -158,6 +167,15 @@ export default function EditProfile() {
     
     
   };
+
+  // Show loading state while auth is being checked
+  if (isLoading) {
+    return (
+      <div className="profile-container">
+        <h1>Loading...</h1>
+      </div>
+    );
+  }
 
   return (
     <div className="profile-container">

@@ -7,6 +7,7 @@ export const AuthProvider = ({ children }) => {
   const [loggedIn, setLoggedIn] = useState(false);
   const [username, setUsername] = useState("");
   const [token, setToken] = useState("");
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     const checkLoggedInUser = async () => {
@@ -38,6 +39,8 @@ export const AuthProvider = ({ children }) => {
         // Clear invalid token
         localStorage.removeItem("accessToken");
         localStorage.removeItem("refreshToken");
+      } finally {
+        setIsLoading(false);
       }
     };
 
@@ -50,6 +53,7 @@ export const AuthProvider = ({ children }) => {
     setToken(accessToken);
     setLoggedIn(true);
     setUsername(userData.username);
+    setIsLoading(false);
   };
 
   const logout = () => {
@@ -68,6 +72,7 @@ export const AuthProvider = ({ children }) => {
         username, 
         setUsername, 
         token, 
+        isLoading,
         login, 
         logout 
       }}

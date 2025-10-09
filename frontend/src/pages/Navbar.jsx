@@ -5,7 +5,7 @@ import { AuthContext } from "./AuthContext";
 import axios from "axios";
 
 export default function Navbar() {
-  const { loggedIn, username, logout } = useContext(AuthContext);
+  const { loggedIn, username, logout, isLoading } = useContext(AuthContext);
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
   const location = useLocation();
 
@@ -71,7 +71,7 @@ export default function Navbar() {
         </ul>
 
         <ul className="nav-right">
-          {!loggedIn && (
+          {!isLoading && !loggedIn && (
             <>
               <li>
                 <NavLink to="/register">Signup</NavLink>
@@ -84,7 +84,7 @@ export default function Navbar() {
             </>
           )}
 
-          {loggedIn && (
+          {!isLoading && loggedIn && (
             <li style={{ position: "relative" }}>
               <button onClick={handleProfileClick}>{username} ⌄</button>
               {isProfileDropdownOpen && (
@@ -95,6 +95,12 @@ export default function Navbar() {
                 
                 </div>
               )}
+            </li>
+          )}
+
+          {isLoading && (
+            <li>
+              <span>Loading...</span>
             </li>
           )}
         </ul>
