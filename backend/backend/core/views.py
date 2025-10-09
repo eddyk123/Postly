@@ -10,6 +10,7 @@ from rest_framework.views import APIView
 from .models import Task, Bid
 from .serializers import BidSerializer
 from rest_framework.exceptions import ValidationError
+from .permissions import IsBidOwner
 
 from .throttles import LoginThrottle
 
@@ -107,3 +108,21 @@ class BidCreateAPIView(generics.CreateAPIView):
             raise ValidationError("You have already placed a bid on this task.")
 
         serializer.save(freelancer=self.request.user, task=task)
+
+class BidDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
+    # this view is mainly to retrieve, update, or delete a single bid by its ID.
+    queryset = Bid.objects.all()
+    serializer_class = BidSerializer
+    permission_classes = [IsAuthenticated, IsBidOwner] 
+
+    def update(self, request, *args, **kwargs):
+        bid = self.get_object()
+        if bid.task.status != 'OPEN':
+            raise ValidationError("Bids cannot be updated once the task is no longer open.")
+        return super().update(request, *args, **kwargs)
+
+    def destroy(self, request, *args, **kwargs):
+        bid = self.get_object()
+        if bid.task.status != 'OPEN':
+            raise ValidationError("Bids cannot be withdrawn once the task is no longer open.")
+        return super().destroy(request, *args, **kwargs)

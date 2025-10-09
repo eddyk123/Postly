@@ -11,5 +11,6 @@ urlpatterns = [
     path("tasks/", TaskListCreateAPIView.as_view(), name="task-list"),
     path("tasks/<int:pk>/", TaskDetailAPIView.as_view(), name="task-detail"),
     path("tasks/<int:task_pk>/bids/", BidCreateAPIView.as_view(), name="bid-create"),
+    path('bids/<int:pk>/', BidDetailAPIView.as_view(), name='bid-detail'),
 
 ]

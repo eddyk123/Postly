@@ -26,8 +26,17 @@
     height: 40px;
     border-radius: 50%;
     margin-right: 16px;
-    color: #000000;
-  }
+
+    background-color: #007bff; 
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: white;
+    font-size: 1.2rem;
+    font-weight: bold;
+}
   
   .task-details {
     display: flex;

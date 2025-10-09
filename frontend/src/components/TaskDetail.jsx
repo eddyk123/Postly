@@ -3,94 +3,15 @@ import axios from "axios";
 import { AuthContext } from "../pages/AuthContext";
 import "../styles/TaskDetail.css";
 
-const BidForm = ({ taskId, onBidSuccess }) => {
-  const [price, setPrice] = useState("");
-  const [comment, setComment] = useState("");
-  const [error, setError] = useState("");
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError("");
-
-    if (parseFloat(price) <= 0 || !price) {
-      setError("Price must be a positive number.");
-      return;
-    }
-    if (comment.length > 1000) {
-      setError("Comment cannot exceed 1000 characters.");
-      return;
-    }
-
-    try {
-      const token = localStorage.getItem("accessToken");
-      const response = await axios.post(
-        `http://127.0.0.1:8000/api/tasks/${taskId}/bids/`,
-        { price, comment, task: taskId },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-      onBidSuccess(response.data);
-      setPrice("");
-      setComment("");
-    } catch (err) {
-      let errorMessage = "Failed to place bid.";
-      if (err.response) {
-        if (err.response.data.detail) {
-          errorMessage = err.response.data.detail;
-        } else if (err.response.data.price) {
-          // this one is for  field-specific validation errors from Django REST Framework
-          errorMessage = `Price: ${err.response.data.price.join(' ')}`;
-        } else if (Array.isArray(err.response.data) && err.response.data.length > 0) {
-           // this i believe handles non-field errors (like UniqueTogetherValidator from the view/serializer)
-          errorMessage = err.response.data[0];
-        } else {
-           // just to catch anything else
-           errorMessage = Object.values(err.response.data).flat().join(" ");
-        }
-      }
-      
-      setError(errorMessage);
-      console.error("Error placing bid:", JSON.stringify(err.response?.data, null, 2));
-    }
-  };
-
-  return (
-    <form onSubmit={handleSubmit} className="bid-form">
-      <h4>Make an Offer</h4>
-      <div className="form-group">
-        <label htmlFor="price">Your Price ($)</label>
-        <input
-          type="number"
-          id="price"
-          value={price}
-          onChange={(e) => setPrice(e.target.value)}
-          placeholder="e.g., 50.00"
-          required
-        />
-      </div>
-      <div className="form-group">
-        <label htmlFor="comment">Comment</label>
-        <textarea
-          id="comment"
-          value={comment}
-          onChange={(e) => setComment(e.target.value)}
-          placeholder="Add a comment"
-          maxLength="1000"
-          rows="4"
-          required
-        ></textarea>
-      </div>
-      {error && <p className="error-message">{error}</p>}
-      <button type="submit" className="submit-bid-btn">Submit Bid</button>
-    </form>
-  );
-};
-
+import BidForm from "./BidForm";
+import EditBidForm from "./EditBidForm";
 
 export default function TaskDetail({ taskId, onBidSuccess, onClose }) {
   const [task, setTask] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const { user } = useContext(AuthContext);
+  const [editingBidId, setEditingBidId] = useState(null);
 
   useEffect(() => {
     const fetchTask = async () => {
@@ -123,6 +44,44 @@ export default function TaskDetail({ taskId, onBidSuccess, onClose }) {
     }));
     onBidSuccess(newBid);
   }
+  const handleWithdrawBid = async (bidId) => {
+    if (!window.confirm("Are you sure you want to withdraw this bid? This action cannot be undone.")) {
+      return;
+    }
+
+    try {
+      const token = localStorage.getItem("accessToken");
+      await axios.delete(`http://127.0.0.1:8000/api/bids/${bidId}/`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      setTask(prevTask => ({
+        ...prevTask,
+        bids: prevTask.bids.filter(b => b.id !== bidId)
+      }));
+    } catch (err) {
+      alert("Failed to withdraw bid. It may no longer be open for changes.");
+      console.error("Error withdrawing bid:", err.response?.data || err);
+    }
+  };
+
+  const handleUpdateBid = async (bidId, updatedData) => {
+    try {
+      const token = localStorage.getItem("accessToken");
+      const response = await axios.patch(`http://127.0.0.1:8000/api/bids/${bidId}/`, updatedData, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      setTask(prevTask => ({
+        ...prevTask,
+        bids: prevTask.bids.map(b => b.id === bidId ? response.data : b)
+      }));
+      setEditingBidId(null); 
+    } catch (err) {
+      alert("Failed to update bid. Please check your input or the task status.");
+      console.error("Error updating bid:", err.response?.data || err);
+    }
+  };
 
   if (loading) return <p>Loading...</p>;
   if (error) return <p>{error}</p>;
@@ -152,11 +111,28 @@ export default function TaskDetail({ taskId, onBidSuccess, onClose }) {
           <ul className="bids-list">
             {task.bids.map((bid) => (
               <li key={bid.id} className="bid-item">
-                <p className="bid-price">${bid.price}</p>
-                <p className="bid-comment">{bid.comment}</p>
-                <p className="bid-meta">
-                  by {bid.freelancer.username} on {new Date(bid.created_at).toLocaleDateString()}
-                </p>
+                {editingBidId === bid.id ? (
+                  <EditBidForm
+                    bid={bid}
+                    onSave={handleUpdateBid}
+                    onCancel={() => setEditingBidId(null)}
+                  />
+                ) : (
+                  <>
+                    <p className="bid-price">${bid.price}</p>
+                    <p className="bid-comment">{bid.comment}</p>
+                    <p className="bid-meta">
+                      by {bid.freelancer.username} on {new Date(bid.created_at).toLocaleDateString()}
+                    </p>
+
+                    {user?.id === bid.freelancer.id && task.status === 'OPEN' && (
+                      <div className="bid-actions">
+                        <button onClick={() => setEditingBidId(bid.id)} className="edit-btn">Edit</button>
+                        <button onClick={() => handleWithdrawBid(bid.id)} className="withdraw-btn">Withdraw</button>
+                      </div>
+                    )}
+                  </>
+                )}
               </li>
             ))}
           </ul>

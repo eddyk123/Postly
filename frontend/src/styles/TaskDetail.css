@@ -129,3 +129,11 @@
     margin-top: 0;
 
   }
+
+  .bid-item-edit .error-message {
+    position: static;
+
+    width: 100%;
+    box-sizing: border-box;
+    text-align: center;
+  }
