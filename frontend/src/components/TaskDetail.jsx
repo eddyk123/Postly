@@ -32,19 +32,18 @@ const BidForm = ({ taskId, onBidSuccess }) => {
       setPrice("");
       setComment("");
     } catch (err) {
-      // Improved error handling to check for specific error response structures
       let errorMessage = "Failed to place bid.";
       if (err.response) {
         if (err.response.data.detail) {
           errorMessage = err.response.data.detail;
         } else if (err.response.data.price) {
-          // Handle field-specific validation errors from Django REST Framework
+          // this one is for  field-specific validation errors from Django REST Framework
           errorMessage = `Price: ${err.response.data.price.join(' ')}`;
         } else if (Array.isArray(err.response.data) && err.response.data.length > 0) {
-           // Handle non-field errors (like UniqueTogetherValidator from the view/serializer)
+           // this i believe handles non-field errors (like UniqueTogetherValidator from the view/serializer)
           errorMessage = err.response.data[0];
         } else {
-           // General object error response
+           // just to catch anything else
            errorMessage = Object.values(err.response.data).flat().join(" ");
         }
       }
@@ -91,7 +90,6 @@ export default function TaskDetail({ taskId, onBidSuccess, onClose }) {
   const [task, setTask] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  // Destructuring `user` from AuthContext, assuming it holds the logged-in user's details
   const { user } = useContext(AuthContext);
 
   useEffect(() => {
@@ -119,13 +117,10 @@ export default function TaskDetail({ taskId, onBidSuccess, onClose }) {
   }, [taskId]);
 
   const handleNewBid = (newBid) => {
-    // 1. Update the local task state with the new bid
     setTask(prevTask => ({
         ...prevTask,
-        // Prepend the new bid to display it immediately at the top of the list
         bids: [newBid, ...prevTask.bids]
     }));
-    // 2. Notify the parent component (BrowseTasks) to update its main tasks list
     onBidSuccess(newBid);
   }
 
@@ -133,7 +128,6 @@ export default function TaskDetail({ taskId, onBidSuccess, onClose }) {
   if (error) return <p>{error}</p>;
   if (!task) return null;
 
-  // Determine if the current user is the task owner
   const isTaskOwner = user?.id === task.poster.id;
 
   return (
@@ -171,12 +165,10 @@ export default function TaskDetail({ taskId, onBidSuccess, onClose }) {
         )}
       </div>
 
-      {/* Show the BidForm only if the user is logged in, is not the task owner, and the task is 'OPEN' */}
       {!isTaskOwner && task.status === 'OPEN' && (
         <BidForm taskId={task.id} onBidSuccess={handleNewBid} />
       )}
 
-      {/* Show a message if bidding is restricted */}
       {isTaskOwner && (
         <p className="info-message">You are the task poster and cannot bid on your own task.</p>
       )}

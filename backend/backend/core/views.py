@@ -83,18 +83,14 @@ class TaskListCreateAPIView(generics.ListCreateAPIView):
         serializer.save(poster=self.request.user)
 
 class TaskDetailAPIView(generics.RetrieveAPIView):
-    """
-    View to retrieve a single task by its ID.
-    The serializer will automatically include the nested bids.
-    """
+    # retrieve a single task by its ID.
+    # includes all associated bids
     queryset = Task.objects.all()
     serializer_class = TaskSerializer
     permission_classes = [IsAuthenticated]
 
 class BidCreateAPIView(generics.CreateAPIView):
-    """
-    View to create a new bid on a task.
-    """
+    # view for creation a new bid on a task.
     serializer_class = BidSerializer
     permission_classes = [IsAuthenticated]
 
