@@ -1,13 +1,14 @@
 import React from "react";
 import "../styles/TaskCard.css";
 
-export default function TaskCard({ task }) {
+export default function TaskCard({ task, onTaskClick}) {
   const getStatusClass = (status) => {
     return status.toLowerCase(); // convert them to lower case for css files
   };
+  const displayPrice = task.budget || task.price;
 
   return (
-    <div className="task-card">
+    <div className="task-card" onClick={() => onTaskClick(task.id)}>
       <div className="task-card-left">
         <img src={task.userAvatarUrl} alt="User Avatar" className="avatar" />
         <div className="task-details">

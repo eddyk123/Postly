@@ -2,6 +2,7 @@ from django.contrib import admin
 from  .models import CustomUser
 from .forms import CustomUserCreationForm, CustomUserChangeForm
 from django.contrib.auth.admin import UserAdmin
+from .models import Task, Bid
 
 @admin.register(CustomUser)
 class CustomAdminUser(UserAdmin):
@@ -22,5 +23,5 @@ class CustomAdminUser(UserAdmin):
             "fields": ("email", "username", "password1", "password2"),
         }),
     )
-
-
+admin.site.register(Task)
+admin.site.register(Bid)

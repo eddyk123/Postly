@@ -1,4 +1,5 @@
 from django.shortcuts import render
+from rest_framework import generics
 from rest_framework.generics import GenericAPIView, RetrieveAPIView
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from .serializers import *
@@ -6,6 +7,9 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.views import APIView
+from .models import Task, Bid
+from .serializers import BidSerializer
+from rest_framework.exceptions import ValidationError
 
 from .throttles import LoginThrottle
 
@@ -69,3 +73,41 @@ class UserInfoAPIView(RetrieveAPIView):
     def get_object(self):
         return self.request.user
     
+class TaskListCreateAPIView(generics.ListCreateAPIView):
+    # This view lists all the tasks and can also create a new task
+    queryset = Task.objects.filter(status='OPEN') 
+    serializer_class = TaskSerializer
+    permission_classes = [IsAuthenticated]
+
+    def perform_create(self, serializer):
+        serializer.save(poster=self.request.user)
+
+class TaskDetailAPIView(generics.RetrieveAPIView):
+    """
+    View to retrieve a single task by its ID.
+    The serializer will automatically include the nested bids.
+    """
+    queryset = Task.objects.all()
+    serializer_class = TaskSerializer
+    permission_classes = [IsAuthenticated]
+
+class BidCreateAPIView(generics.CreateAPIView):
+    """
+    View to create a new bid on a task.
+    """
+    serializer_class = BidSerializer
+    permission_classes = [IsAuthenticated]
+
+    def perform_create(self, serializer):
+        task_id = self.kwargs['task_pk']
+        task = Task.objects.get(pk=task_id)
+
+        if task.poster == self.request.user:
+            raise ValidationError("You cannot bid on your own task.")
+
+        if task.status != 'OPEN':
+            raise ValidationError("This task is not open for bidding.")
+        if Bid.objects.filter(task=task, freelancer=self.request.user).exists():
+            raise ValidationError("You have already placed a bid on this task.")
+
+        serializer.save(freelancer=self.request.user, task=task)

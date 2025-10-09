@@ -5,7 +5,7 @@ import { AuthContext } from "./AuthContext";
 import axios from "axios";
 
 export default function Navbar() {
-  const { loggedIn, username, setLoggedIn, setUsername } = useContext(AuthContext);
+  const { loggedIn, user, setLoggedIn, setUser } = useContext(AuthContext);
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
   const location = useLocation();
 
@@ -23,7 +23,7 @@ export default function Navbar() {
     // also on window resize
     window.addEventListener('resize', calculateHeight);
     return () => window.removeEventListener('resize', calculateHeight);
-  }, [loggedIn, username, location, isProfileDropdownOpen]);
+  }, [loggedIn, user, location, isProfileDropdownOpen]);
 
 
   const handleProfileClick = () => {
@@ -50,7 +50,7 @@ export default function Navbar() {
       localStorage.removeItem("accessToken");
       localStorage.removeItem("refreshToken");
       setLoggedIn(false);
-      setUsername("");
+      setUser(null);
       setIsProfileDropdownOpen(false);
      
     }
@@ -90,7 +90,7 @@ export default function Navbar() {
 
           {loggedIn && (
             <li style={{ position: "relative" }}>
-              <button onClick={handleProfileClick}>{username} ⌄</button>
+              <button onClick={handleProfileClick}>{user?.username} ⌄</button>
               {isProfileDropdownOpen && (
                 <div className="profile-dropdown">
                   <Link to="/profile">View Profile</Link>

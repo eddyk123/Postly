@@ -5,7 +5,7 @@ import { AuthContext } from "./AuthContext";
 
 export default function Profile() {
   const navigate = useNavigate()
-  const { loggedIn, username, setLoggedIn, setUsername } = useContext(AuthContext);
+  const { loggedIn, user} = useContext(AuthContext);
   
   if (!loggedIn) {
     navigate("/");
@@ -16,7 +16,7 @@ export default function Profile() {
   return (
     <div>
       <h1>Profile Page</h1>
-      <h3>Welcome {username}</h3>
+      <h3>Welcome {user?.username}</h3>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-from .models import CustomUser
+from .models import CustomUser, Task, Bid
 from rest_framework import serializers
 from django.contrib.auth import authenticate
 from django.contrib.auth.password_validation import validate_password
@@ -42,3 +42,41 @@ class UserLoginSerializer(serializers.Serializer):
         if user and user.is_active:
             return user
         raise serializers.ValidationError("Incorrect Credentials!")
+
+
+class UserSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = CustomUser
+        fields = ('id', 'username', 'first_name', 'last_name')
+
+
+class BidSerializer(serializers.ModelSerializer):
+
+    freelancer = UserSerializer(read_only=True)
+
+    class Meta:
+        model = Bid
+        fields = ('id', 'task', 'freelancer', 'price', 'comment', 'created_at')
+
+        read_only_fields = ('id', 'freelancer', 'created_at')
+        write_only_fields = ('task',)
+
+       
+    def validate_price(self, value):
+        if value <= 0:
+            raise serializers.ValidationError("Bid price must be a positive number.")
+        return value
+
+
+class TaskSerializer(serializers.ModelSerializer):
+
+    poster = UserSerializer(read_only=True)
+    bids = BidSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = Task
+        fields = (
+            'id', 'poster', 'title', 'description', 'budget',
+            'location', 'status', 'created_at', 'due_date',
+            'bids'
+        )
