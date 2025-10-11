@@ -33,10 +33,13 @@ export default function Login() {
     try {
       const response = await axios.post("http://127.0.0.1:8000/api/login/", formData);
       // Save tokens
-      const access = response.data.tokens.access // try both shapes
-      const refresh = response.data.tokens.refresh 
+      const access = response.data.tokens.access; // try both shapes
+      const refresh = response.data.tokens.refresh;
       if (access) localStorage.setItem("accessToken", access);
       if (refresh) localStorage.setItem("refreshToken", refresh);
+      if (access || refresh) {
+        localStorage.setItem("authTokens", JSON.stringify({ access, refresh }));
+      }
 
       // Immediately fetch the user using the new access token
       const config = { headers: { Authorization: `Bearer ${access}` } };

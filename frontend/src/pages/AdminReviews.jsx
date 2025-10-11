@@ -1,0 +1,78 @@
+import React, { useEffect, useState } from "react";
+import api from "../api";
+import "../styles/Admin.css";
+
+export default function AdminReviews() {
+  const [items, setItems] = useState([]);
+  const [q, setQ] = useState("");
+  const [status, setStatus] = useState("all"); // all | pending | approved
+  const [err, setErr] = useState("");
+
+  const load = async () => {
+    setErr("");
+    try {
+      const p = new URLSearchParams();
+      // if (q) p.append("q", q);
+      if (status !== "all") p.append("status", status);
+      const { data } = await api.get(`admin/reviews/${p.toString() ? "?" + p.toString() : ""}`);
+      setItems(data || []);
+    } catch (e) {
+      console.error(e);
+      setErr("Failed to load reviews.");
+    }
+  };
+
+  useEffect(() => { load(); }, []);
+
+  const act = async (id, op) => {
+    try {
+      await api.post(`admin/reviews/${id}/approve/`);
+      load();
+    } catch (e) { console.error(e); }
+  };
+
+  const del = async (id) => {
+    if (!confirm("Delete this review?")) return;
+    try { await api.delete(`admin/reviews/${id}/`); load(); } catch (e) { console.error(e); }
+  };
+
+  return (
+    <div className="admin-wrap">
+      <h2>Reviews management</h2>
+
+      <div className="tool-row">
+        <input className="ipt" placeholder="Search reviewer/reviewee/content"
+               value={q} onChange={e => setQ(e.target.value)} />
+        <select className="sel" value={status} onChange={e => setStatus(e.target.value)}>
+          <option value="all">All</option>
+          <option value="pending">Pending</option>
+          <option value="approved">Approved</option>
+        </select>
+        <button className="btn" onClick={load}>Search</button>
+      </div>
+
+      {err && <div className="alert error">{err}</div>}
+
+      <div className="table">
+        <div className="tr th">
+          <div>ID</div><div>Reviewer → Reviewee</div><div>Rating</div><div>Text</div><div>Status</div><div>Actions</div>
+        </div>
+        {items.map(r => (
+          <div className="tr" key={r.id}>
+            <div>{r.id}</div>
+            <div>{r.reviewer_name} → {r.reviewee_name}</div>
+            <div>{r.rating}</div>
+            <div className="ellipsis">{r.text}</div>
+            <div>{r.is_approved ? "Approved" : "Pending"}</div>
+            <div className="row">
+              {!r.is_approved && <button className="btn" onClick={() => act(r.id,"approve")}>Approve</button>}
+              {r.is_approved && <button className="btn secondary" onClick={() => act(r.id,"reject")}>Reject</button>}
+              <button className="btn danger" onClick={() => del(r.id)}>Remove</button>
+            </div>
+          </div>
+        ))}
+        {!items.length && <div className="empty">No reviews</div>}
+      </div>
+    </div>
+  );
+}

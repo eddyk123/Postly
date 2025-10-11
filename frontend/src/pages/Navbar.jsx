@@ -4,6 +4,7 @@ import "../styles/Navbar.css";
 import { AuthContext } from "./AuthContext";
 import axios from "axios";
 
+
 export default function Navbar() {
   const { loggedIn, username, setLoggedIn, setUsername } = useContext(AuthContext);
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
@@ -49,6 +50,7 @@ export default function Navbar() {
       // Always clear tokens locally
       localStorage.removeItem("accessToken");
       localStorage.removeItem("refreshToken");
+      localStorage.removeItem("authTokens");
       setLoggedIn(false);
       setUsername("");
       setIsProfileDropdownOpen(false);

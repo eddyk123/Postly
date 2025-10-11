@@ -1,5 +1,5 @@
 import React, { createContext, useState, useEffect } from "react";
-import axios from "axios";
+import api from "../api";
 
 export const AuthContext = createContext();
 
@@ -12,15 +12,7 @@ export const AuthProvider = ({ children }) => {
       try {
         const token = localStorage.getItem("accessToken");
         if (token) {
-          const config = {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          };
-          const response = await axios.get(
-            "http://127.0.0.1:8000/api/user/",
-            config
-          );
+          const response = await api.get("user/");
           setLoggedIn(true);
           setUsername(response.data.username);
         } else {
@@ -44,5 +36,3 @@ export const AuthProvider = ({ children }) => {
     </AuthContext.Provider>
   );
 };
-
-
