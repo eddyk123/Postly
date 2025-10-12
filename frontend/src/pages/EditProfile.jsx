@@ -39,10 +39,9 @@ export default function EditProfile() {
         })
         .then((res) => {
           // Handle profile photo URL
-          const profilePhotoUrl = res.data.profile_photo
-            ? `${BACKEND_URL}${res.data.profile_photo}`
-            : null;
+          const profilePhotoUrl = res.data.profile_photo || null;
 
+            
           setFormData({
             username: res.data.username || "",
             email: res.data.email || "",
@@ -51,7 +50,7 @@ export default function EditProfile() {
             password: "",
             password_confirm: "",
           });
-
+          
           setOriginalData({
             ...res.data,
             profile_photo: profilePhotoUrl,
@@ -132,7 +131,8 @@ export default function EditProfile() {
        setErrorMessage(""); // clear any previous error
     
       // Update original data
-      const updatedProfilePhotoUrl = response.data.profile_photo ? `${BACKEND_URL}${response.data.profile_photo}` : null;
+      const updatedProfilePhotoUrl = response.data.profile_photo || null;
+
       setOriginalData({
         ...originalData,
         ...response.data,
@@ -176,6 +176,8 @@ export default function EditProfile() {
       </div>
     );
   }
+
+  
 
   return (
     <div className="profile-container">
