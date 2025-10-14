@@ -83,6 +83,30 @@ export default function TaskDetail({ taskId, onBidSuccess, onClose }) {
     }
   };
 
+  const handleAcceptBid = async (bidId) => {
+    if (!window.confirm("Are you sure you want to accept this bid? This will form a contract and the task will be assigned.")) {
+      return;
+    }
+
+    try {
+      const token = localStorage.getItem("accessToken");
+      const response = await axios.post(`http://127.0.0.1:8000/api/bids/${bidId}/accept/`, {}, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+  
+      setTask(prevTask => ({
+        ...prevTask,
+        status: 'ASSIGNED',
+        contract: response.data
+      }));
+  
+    } catch (err) {
+      alert("Failed to accept bid. Please try again.");
+      console.error("Error accepting bid:", err.response?.data || err);
+    }
+  };
+
+
   if (loading) return <p>Loading...</p>;
   if (error) return <p>{error}</p>;
   if (!task) return null;
@@ -131,6 +155,13 @@ export default function TaskDetail({ taskId, onBidSuccess, onClose }) {
                         <button onClick={() => handleWithdrawBid(bid.id)} className="withdraw-btn">Withdraw</button>
                       </div>
                     )}
+    
+                    {isTaskOwner && task.status === 'OPEN' && (
+                              <button onClick={() => handleAcceptBid(bid.id)} className="accept-btn">Accept Bid</button>
+                    )}
+                    {task.status === 'ASSIGNED' && task.contract?.accepted_bid === bid.id && (
+                      <p className="accepted-bid-indicator">Accepted</p>
+                    )}
                   </>
                 )}
               </li>
@@ -145,7 +176,7 @@ export default function TaskDetail({ taskId, onBidSuccess, onClose }) {
         <BidForm taskId={task.id} onBidSuccess={handleNewBid} />
       )}
 
-      {isTaskOwner && (
+      {isTaskOwner && task.status === 'OPEN' && (
         <p className="info-message">You are the task poster and cannot bid on your own task.</p>
       )}
       {task.status !== 'OPEN' && (

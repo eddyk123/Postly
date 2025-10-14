@@ -79,6 +79,16 @@
     background-color: #e3f2fd; /* Light Blue */
     color: #1565c0; /* Dark Blue */
   }
+
+  .status-badge.completed {
+    background-color: #f7c4c5; /* Light Red*/
+    color: #c0151d; /* Dark Red */
+  }
+
+  .status-badge.cancelled {
+    background-color: #494848; /* Grey*/
+    color: #000000; /* Black */
+  }
   
   .due-date {
     font-size: 0.8rem;

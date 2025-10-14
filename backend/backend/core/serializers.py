@@ -1,4 +1,4 @@
-from .models import CustomUser, Task, Bid
+from .models import CustomUser, Task, Bid, ServiceContract, ModificationRequest
 from rest_framework import serializers
 from django.contrib.auth import authenticate
 from django.contrib.auth.password_validation import validate_password
@@ -67,9 +67,7 @@ class BidSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError("Bid price must be a positive number.")
         return value
 
-
-class TaskSerializer(serializers.ModelSerializer):
-
+class NestedTaskSerializer(serializers.ModelSerializer):
     poster = UserSerializer(read_only=True)
     bids = BidSerializer(many=True, read_only=True)
 
@@ -80,3 +78,46 @@ class TaskSerializer(serializers.ModelSerializer):
             'location', 'status', 'created_at', 'due_date',
             'bids'
         )
+
+class ModificationRequestSerializer(serializers.ModelSerializer):
+    requested_by = UserSerializer(read_only=True)
+
+    class Meta:
+        model = ModificationRequest
+        fields = '__all__'
+        read_only_fields = ('status', 'requested_by', 'contract')
+
+class NestedContractSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ServiceContract
+        fields = ('id', 'accepted_bid')
+
+class ServiceContractSerializer(serializers.ModelSerializer):
+    task = NestedTaskSerializer(read_only=True)
+    poster = UserSerializer(read_only=True)
+    freelancer = UserSerializer(read_only=True)
+    modification_requests = ModificationRequestSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = ServiceContract
+        fields = (
+            'id', 'task', 'accepted_bid', 'poster', 'freelancer',
+            'agreed_price', 'created_at', 'modification_requests',
+            'status'
+        )
+
+
+class TaskSerializer(serializers.ModelSerializer):
+
+    poster = UserSerializer(read_only=True)
+    bids = BidSerializer(many=True, read_only=True)
+    contract = NestedContractSerializer(read_only=True)
+
+    class Meta:
+        model = Task
+        fields = (
+            'id', 'poster', 'title', 'description', 'budget',
+            'location', 'status', 'created_at', 'due_date',
+            'bids','contract'
+        )
+

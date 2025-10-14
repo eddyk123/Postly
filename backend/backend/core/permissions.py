@@ -7,3 +7,9 @@ class IsBidOwner(permissions.BasePermission):
         if request.method in permissions.SAFE_METHODS:
             return True
         return obj.freelancer == request.user
+    
+
+class IsContractParty(permissions.BasePermission):
+    #ensures only the poster or freelancer of a contract can view the contract
+    def has_object_permission(self, request, view, obj):
+        return request.user == obj.poster or request.user == obj.freelancer

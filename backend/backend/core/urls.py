@@ -12,5 +12,9 @@ urlpatterns = [
     path("tasks/<int:pk>/", TaskDetailAPIView.as_view(), name="task-detail"),
     path("tasks/<int:task_pk>/bids/", BidCreateAPIView.as_view(), name="bid-create"),
     path('bids/<int:pk>/', BidDetailAPIView.as_view(), name='bid-detail'),
-
+    path('bids/<int:bid_id>/accept/', AcceptBidAPIView.as_view(), name='accept-bid'),
+    path('contracts/', ContractListAPIView.as_view(), name='contract-list'),
+    path('contracts/<int:pk>/', ContractDetailAPIView.as_view(), name='contract-detail'),
+    path('contracts/<int:contract_pk>/requests/', ModificationRequestCreateAPIView.as_view(), name='create-modification-request'),
+    path('requests/<int:pk>/', ModificationRequestUpdateAPIView.as_view(), name='update-modification-request'),
 ]

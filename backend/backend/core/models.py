@@ -17,6 +17,7 @@ class Task(models.Model):
         ('OPEN', 'Open'),
         ('ASSIGNED', 'Assigned'),
         ('COMPLETED', 'Completed'),
+        ('CANCELLED', 'Cancelled'),
     ]
 
     poster = models.ForeignKey(CustomUser, related_name='tasks', on_delete=models.CASCADE)
@@ -50,3 +51,45 @@ class Bid(models.Model):
             raise ValidationError('Price must be a positive number.')
         if self.freelancer == self.task.poster:
             raise ValidationError('You cannot bid on your own task.')
+        
+class ServiceContract(models.Model):
+    STATUS_CHOICES = [
+        ('ACTIVE', 'Active'),
+        ('COMPLETED', 'Completed'),
+        ('CANCELLED', 'Cancelled'),
+    ]
+    task = models.OneToOneField(Task, on_delete=models.CASCADE, related_name='contract')
+    accepted_bid = models.OneToOneField(Bid, on_delete=models.CASCADE)
+    poster = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name='posted_contracts')
+    freelancer = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name='accepted_contracts')
+    agreed_price = models.DecimalField(max_digits=10, decimal_places=2)
+    created_at = models.DateTimeField(auto_now_add=True)
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='ACTIVE')
+
+    def __str__(self):
+        return f"Contract for '{self.task.title}' between {self.poster.username} and {self.freelancer.username}"
+    
+class ModificationRequest(models.Model):
+    contract = models.ForeignKey(ServiceContract, on_delete=models.CASCADE, related_name='modification_requests')
+    requested_by = models.ForeignKey(CustomUser, on_delete=models.CASCADE)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    REQUEST_TYPE_CHOICES = [
+        ('MODIFICATION', 'Modification'),
+        ('CANCELLATION', 'Cancellation'),
+    ]
+    request_type = models.CharField(max_length=20, choices=REQUEST_TYPE_CHOICES)
+
+    STATUS_CHOICES = [
+        ('PENDING', 'Pending'),
+        ('APPROVED', 'Approved'),
+        ('DENIED', 'Denied'),
+    ]
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='PENDING')
+
+    proposed_price = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    proposed_due_date = models.DateField(null=True, blank=True)
+    reason = models.TextField(max_length=1000, blank=True)
+
+    def __str__(self):
+        return f'{self.get_request_type_display()} request for Contract #{self.contract.id}'
