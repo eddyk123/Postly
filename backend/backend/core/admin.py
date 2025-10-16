@@ -1,5 +1,5 @@
 from django.contrib import admin
-from  .models import CustomUser
+from  .models import *
 from .forms import CustomUserCreationForm, CustomUserChangeForm
 from django.contrib.auth.admin import UserAdmin
 from .models import Task, Bid
@@ -23,5 +23,31 @@ class CustomAdminUser(UserAdmin):
             "fields": ("email", "username", "password1", "password2"),
         }),
     )
-admin.site.register(Task)
+
+
+@admin.register(Tag)
+class TagAdmin(admin.ModelAdmin):
+    list_display = ("id", "name")
+    search_fields = ("name",)
+
+
+class AttachmentInline(admin.TabularInline):
+    model = Attachment
+    extra = 1
+
+
+@admin.register(Task)
+class TaskAdmin(admin.ModelAdmin):
+    list_display = ("id", "title", "budget", "due_date", "location")
+    list_filter = ("due_date", "tags")
+    search_fields = ("title", "description", "location")
+    filter_horizontal = ("tags",)
+    inlines = [AttachmentInline]
+
+
+@admin.register(Attachment)
+class AttachmentAdmin(admin.ModelAdmin):
+    list_display = ("id", "task", "file")
+    search_fields = ("task__title",)
+
 admin.site.register(Bid)
