@@ -48,3 +48,5 @@ class TaskAdmin(admin.ModelAdmin):
 class AttachmentAdmin(admin.ModelAdmin):
     list_display = ("id", "task", "file")
     search_fields = ("task__title",)
+
+admin.site.register(Bid)
