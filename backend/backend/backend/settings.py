@@ -42,6 +42,8 @@ INSTALLED_APPS = [
     'administration_panel',
     'rest_framework',
     'rest_framework_simplejwt.token_blacklist',
+    'reviews',
+    'administration_panel',
     'corsheaders',
 ]
 
