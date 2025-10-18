@@ -139,7 +139,7 @@ REST_FRAMEWORK = {
         'rest_framework_simplejwt.authentication.JWTAuthentication',
     ),
     "DEFAULT_THROTTLE_RATES": {
-       "login": "3/min",  
+       "login": "10/min",  
     },
     
 }

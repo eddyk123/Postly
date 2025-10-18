@@ -6,6 +6,10 @@ from django.contrib.auth.password_validation import validate_password
 # serializers convert data and format it for the frontend/ convert it to python objects
 # link frontend and backend
 
+MAX_FAILED_ATTEMPTS = 5
+LOCKOUT_MINUTES = 3
+
+
 class CustomUserSerializer(serializers.ModelSerializer):
     class Meta:
         model = CustomUser
@@ -38,9 +42,26 @@ class UserLoginSerializer(serializers.Serializer):
     password = serializers.CharField(write_only=True)
     
     def validate(self, data):
+        email = data.get("email")
+        password = data.get("password")
         user = authenticate(**data)
+        
         if user and user.is_active:
+            user.failed_login_attempts = 0
+            user.save(update_fields=["failed_login_attempts"])
             return user
+
+        else:
+            try:
+                u = CustomUser.objects.get(email=email)
+                u.failed_login_attempts += 1
+                if u.failed_login_attempts >= MAX_FAILED_ATTEMPTS:
+                    u.lock_account(minutes=LOCKOUT_MINUTES)
+                else:
+                    u.save(update_fields=["failed_login_attempts"])
+            except CustomUser.DoesNotExist:
+                pass  # ignore if user doesn't exist
+
         raise serializers.ValidationError("Incorrect Credentials!")
     
 class UserUpdateSerializer(serializers.ModelSerializer):
