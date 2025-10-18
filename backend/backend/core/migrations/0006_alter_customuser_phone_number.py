@@ -13,7 +13,7 @@ class Migration(migrations.Migration):
         migrations.AlterField(
             model_name='customuser',
             name='phone_number',
-            field=models.CharField(default=0, max_length=10, unique=True),
+            field=models.CharField(default=0, max_length=10, null=True),
             preserve_default=False,
         ),
     ]
