@@ -6,7 +6,7 @@ import "../styles/Login.css";
 
 export default function Login() {
   const navigate = useNavigate();
-  const { setLoggedIn, setUsername } = useContext(AuthContext);
+  const { setLoggedIn, setUser } = useContext(AuthContext);
 
   const [formData, setFormData] = useState({
     email: "",
@@ -44,7 +44,7 @@ export default function Login() {
 
       // Update AuthContext so UI updates instantly
       setLoggedIn(true);
-      setUsername(userRes.data.username ?? userRes.data.user?.username ?? "");
+      setUser(userRes.data);
 
       setSuccessMessage("Login Successful!");
       setError(null);
