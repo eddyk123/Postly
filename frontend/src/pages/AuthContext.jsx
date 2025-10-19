@@ -5,7 +5,7 @@ export const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
   const [loggedIn, setLoggedIn] = useState(false);
-  const [username, setUsername] = useState("");
+  const [user, setUser] = useState(null);
 
   useEffect(() => {
     const checkLoggedInUser = async () => {
@@ -22,14 +22,14 @@ export const AuthProvider = ({ children }) => {
             config
           );
           setLoggedIn(true);
-          setUsername(response.data.username);
+          setUser(response.data);
         } else {
           setLoggedIn(false);
-          setUsername("");
+          setUser(null);
         }
       } catch (error) {
         setLoggedIn(false);
-        setUsername("");
+        setUser(null);
       }
     };
 
@@ -38,7 +38,7 @@ export const AuthProvider = ({ children }) => {
 
   return (
     <AuthContext.Provider
-      value={{ loggedIn, setLoggedIn, username, setUsername }}
+      value={{ loggedIn, setLoggedIn, user, setUser }}
     >
       {children}
     </AuthContext.Provider>
