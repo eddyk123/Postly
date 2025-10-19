@@ -1,4 +1,5 @@
 from django.shortcuts import render
+from rest_framework import generics
 from rest_framework.generics import GenericAPIView, RetrieveAPIView, ListAPIView
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from .serializers import *
@@ -6,6 +7,12 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.views import APIView
+from .models import Task, Bid , ServiceContract
+from rest_framework.exceptions import ValidationError
+from .permissions import IsBidOwner, IsContractParty
+from django.db.models import Q
+from django.shortcuts import get_object_or_404
+from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from .throttles import LoginThrottle
 
@@ -30,11 +37,33 @@ class UserLoginAPIView(GenericAPIView):
     serializer_class = UserLoginSerializer
     #so the person cannot spam login /brute force
     throttle_classes = [LoginThrottle]
+
     
     def post(self, request, *args, **kwargs):
+        email = request.data.get("email")
+    
+        # check if user exists and is locked
+        try:
+            user = CustomUser.objects.get(email=email)
+            if user.check_lockout():
+                return Response(
+                    {"detail": "Account locked. Try again later."},
+                    status=status.HTTP_403_FORBIDDEN,
+                )
+        except CustomUser.DoesNotExist:
+            user = None  # allow serializer to handle invalid login
+
         serializer = self.get_serializer(data= request.data)
         serializer.is_valid(raise_exception=True)
         user = serializer.validated_data
+
+        #checks if the max failed attemps are reached
+        if user.check_lockout():
+            return Response(
+                {"detail": f"Account locked. Try again later."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
         serializer = CustomUserSerializer(user)
         token = RefreshToken.for_user(user)
         data = serializer.data
@@ -47,6 +76,10 @@ class UserLoginAPIView(GenericAPIView):
                 cache_key = throttle.get_cache_key(request, self)
                 if cache_key:
                     throttle.cache.delete(cache_key)
+
+        user.failed_login_attempts = 0
+        user.save(update_fields=["failed_login_attempts"])
+
         return Response(data, status=status.HTTP_200_OK)
     
 class UserLogoutAPIView(GenericAPIView):
@@ -69,6 +102,29 @@ class UserInfoAPIView(RetrieveAPIView):
     def get_object(self):
         return self.request.user
 
+class DeleteUserAPIView(APIView):
+    permission_classes = (IsAuthenticated,)
+    serializer_class = CustomUserSerializer
+
+    def delete(self, request, *args, **kwargs):
+        user = request.user
+        user.delete()
+        return Response({"message": "Account deleted successfully"}, status=status.HTTP_200_OK)
+    
+from rest_framework.parsers import MultiPartParser, FormParser
+
+class UserUpdateAPIView(GenericAPIView):
+    permission_classes = (IsAuthenticated,)
+    serializer_class = UserUpdateSerializer
+    parser_classes = (MultiPartParser, FormParser)
+
+    def put(self, request, *args, **kwargs):
+        serializer = self.get_serializer(request.user, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+
 # ---------------- TAGS ---------------- #
 class TagListAPIView(ListAPIView):
     queryset = Tag.objects.all()
@@ -85,6 +141,7 @@ class TaskCreateAPIView(GenericAPIView):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         task = serializer.save()
+        task = serializer.save(poster=request.user)
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
 
@@ -100,6 +157,15 @@ class TaskDetailAPIView(RetrieveAPIView):
     permission_classes = [AllowAny]
     lookup_field = "id"
 
+class TaskListCreateAPIView(generics.ListCreateAPIView):
+    # This view lists all the tasks and can also create a new task
+    queryset = Task.objects.filter(status='OPEN') 
+    serializer_class = TaskSerializer
+    permission_classes = [IsAuthenticated]
+
+    def perform_create(self, serializer):
+        serializer.save(poster=self.request.user)
+
 
 # ---------------- ATTACHMENTS ---------------- #
 class AttachmentUploadAPIView(GenericAPIView):
@@ -111,3 +177,163 @@ class AttachmentUploadAPIView(GenericAPIView):
         serializer.is_valid(raise_exception=True)
         attachment = serializer.save()
         return Response(serializer.data, status=status.HTTP_201_CREATED)
+    
+class BidCreateAPIView(generics.CreateAPIView):
+    # view for creation a new bid on a task.
+    serializer_class = BidSerializer
+    permission_classes = [IsAuthenticated]
+
+    def perform_create(self, serializer):
+        task_id = self.kwargs['task_pk']
+        task = Task.objects.get(pk=task_id)
+
+        if task.poster == self.request.user:
+            raise ValidationError("You cannot bid on your own task.")
+
+        if task.status != 'OPEN':
+            raise ValidationError("This task is not open for bidding.")
+        if Bid.objects.filter(task=task, freelancer=self.request.user).exists():
+            raise ValidationError("You have already placed a bid on this task.")
+
+        serializer.save(freelancer=self.request.user, task=task)
+
+class BidDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
+    # this view is mainly to retrieve, update, or delete a single bid by its ID.
+    queryset = Bid.objects.all()
+    serializer_class = BidSerializer
+    permission_classes = [IsAuthenticated, IsBidOwner] 
+
+    def update(self, request, *args, **kwargs):
+        bid = self.get_object()
+        if bid.task.status != 'OPEN':
+            raise ValidationError("Bids cannot be updated once the task is no longer open.")
+        return super().update(request, *args, **kwargs)
+
+    def destroy(self, request, *args, **kwargs):
+        bid = self.get_object()
+        if bid.task.status != 'OPEN':
+            raise ValidationError("Bids cannot be withdrawn once the task is no longer open.")
+        return super().destroy(request, *args, **kwargs)
+
+
+class AcceptBidAPIView(generics.CreateAPIView):
+    serializer_class = ServiceContractSerializer
+    permission_classes = [IsAuthenticated]
+
+    def create(self, request, *args, **kwargs):
+        bid_id = self.kwargs.get('bid_id')
+        try:
+            bid = Bid.objects.get(id=bid_id)
+        except Bid.DoesNotExist:
+            return Response({"error": "Bid not found."}, status=status.HTTP_404_NOT_FOUND)
+
+        task = bid.task
+        if task.poster != request.user:
+            return Response({"error": "You are not authorized to accept this bid."},status=status.HTTP_403_FORBIDDEN)
+
+        if task.status != 'OPEN':
+            return Response({"error": "This task is not open for bidding."}, status=status.HTTP_400_BAD_REQUEST)
+
+        # just assume not payment stuff, would probably go here
+        if hasattr(task, 'contract'):
+            return Response({"error": "A bid has already been accepted for this task."},status=status.HTTP_400_BAD_REQUEST)
+
+        contract = ServiceContract.objects.create(
+            task=task,
+            accepted_bid=bid,
+            poster=task.poster,
+            freelancer=bid.freelancer,
+            agreed_price=bid.price,
+            status='ACTIVE'
+        )
+
+        task.status = 'ASSIGNED'
+        task.save()
+
+        # if we are adding notifications this is where we would put it
+
+        serializer = self.get_serializer(contract)
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+
+class ContractListAPIView(generics.ListAPIView):
+    #lists all contracts for the user where they are either the poster or freelancer
+
+    serializer_class = ServiceContractSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        user = self.request.user
+        return ServiceContract.objects.filter(Q(poster=user) | Q(freelancer=user))
+
+class ContractDetailAPIView(generics.RetrieveAPIView):
+    #gets details for one contract with the permssions restricted to only the parties of the contract
+    queryset = ServiceContract.objects.all()
+    serializer_class = ServiceContractSerializer
+    permission_classes = [IsAuthenticated, IsContractParty]
+
+
+class ModificationRequestCreateAPIView(generics.CreateAPIView):
+    #allows either poster or freelancer to request modification or cancellation
+
+    serializer_class = ModificationRequestSerializer
+    permission_classes = [IsAuthenticated]
+
+    def perform_create(self, serializer):
+        contract = get_object_or_404(ServiceContract, pk=self.kwargs['contract_pk'])
+
+        if not (self.request.user == contract.poster or self.request.user == contract.freelancer):
+            raise PermissionDenied("You are not a party to this contract.")
+
+        if contract.status != 'ACTIVE':
+            raise ValidationError("This contract is not active and cannot be modified or cancelled.")
+        if contract.modification_requests.filter(status='PENDING').exists():
+            raise ValidationError("There is already a pending request for this contract.")
+
+        serializer.save(contract=contract, requested_by=self.request.user)
+
+
+class ModificationRequestUpdateAPIView(generics.UpdateAPIView):
+    #allows a memeber of contract to approbe or deny request
+
+    queryset = ModificationRequest.objects.all()
+    serializer_class = ModificationRequestSerializer
+    permission_classes = [IsAuthenticated]
+
+    def update(self, request, *args, **kwargs):
+        modification_request = self.get_object()
+        contract = modification_request.contract
+
+        if request.user == modification_request.requested_by:
+            raise PermissionDenied("You cannot approve or deny your own request.")
+        if not (request.user == contract.poster or request.user == contract.freelancer):
+            raise PermissionDenied("You are not a party to this contract.")
+
+        new_status = request.data.get('status')
+
+        if new_status == 'APPROVED':
+            if modification_request.request_type == 'MODIFICATION':
+                if modification_request.proposed_price is not None:
+                    contract.agreed_price = modification_request.proposed_price
+                if modification_request.proposed_due_date is not None:
+                    contract.task.due_date = modification_request.proposed_due_date
+                    contract.task.save()
+                contract.save()
+
+            elif modification_request.request_type == 'CANCELLATION':
+                contract.task.status = 'CANCELLED'
+                contract.task.save()
+                contract.status = 'CANCELLED'
+                contract.save()
+
+            modification_request.status = 'APPROVED'
+
+        elif new_status == 'DENIED':
+            modification_request.status = 'DENIED'
+        else:
+            raise ValidationError("Invalid status provided.")
+
+        modification_request.save()
+
+        updated_contract_serializer = ServiceContractSerializer(contract)
+        return Response(updated_contract_serializer.data)

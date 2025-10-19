@@ -9,11 +9,11 @@ class CustomAdminUser(UserAdmin):
     form = CustomUserChangeForm
     model = CustomUser
 
-    list_display = ("email", "username")
+    list_display = ("email", "username", "phone_number")
     ordering = ("email",)
 
     fieldsets = (
-        (None, {"fields": ("email", "username", "password")}),
+        (None, {"fields": ("email", "username", "password", "phone_number")}),
     )
 
     add_fieldsets = (
@@ -48,3 +48,5 @@ class TaskAdmin(admin.ModelAdmin):
 class AttachmentAdmin(admin.ModelAdmin):
     list_display = ("id", "task", "file")
     search_fields = ("task__title",)
+
+admin.site.register(Bid)
