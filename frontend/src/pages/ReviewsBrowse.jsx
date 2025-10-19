@@ -22,7 +22,7 @@ export default function ReviewsBrowse() {
         params.append("user", userId.trim());
       }
       if (sort === "rating") params.append("sort", "rating");
-      const url = `/api/reviews/${params.toString() ? "?" + params.toString() : ""}`;
+      const url = `reviews/${params.toString() ? "?" + params.toString() : ""}`;
       const { data } = await api.get(url);
       setItems(Array.isArray(data) ? data : []);
       setPage(1); 

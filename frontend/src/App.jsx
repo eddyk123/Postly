@@ -13,15 +13,9 @@ import ReviewsBrowse from "./pages/ReviewsBrowse";
 import ReviewAdd from "./pages/ReviewAdd";
 import AdminShell from "./pages/AdminShell";
 import AdministrationPanel from "./pages/AdministrationPanel";
-<<<<<<< Updated upstream
-import AdminJobs from "./pages/AdminJobs";      
-import AdminReviews from "./pages/AdminReviews";  
-import AdminUsers from "./pages/AdminUsers";  
-=======
 import AdminJobs from "./pages/AdminJobs";
 import AdminReviews from "./pages/AdminReviews";
 import AdminUsers from "./pages/AdminUsers";
->>>>>>> Stashed changes
 
 function App() {
 

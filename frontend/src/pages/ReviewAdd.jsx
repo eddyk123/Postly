@@ -18,12 +18,13 @@ export default function ReviewAdd() {
     if (!text.trim()) return setMsg("Please write a review.");
     try {
       setBusy(true);
-      await api.post("/api/reviews/", { reviewee: Number(reviewee), rating: Number(rating), text });
+      await api.post("reviews/", { reviewee: Number(reviewee), rating: Number(rating), text });
       setMsg("Review submitted successfully!");
       setText("");
       setRating(0);
     } catch (err) {
-      console.error(err);
+        console.error(err.response?.data || err);
+      // console.error(err);
       setMsg("Failed to submit review: please confirm you are logged in and the backend is running.");
     } finally {
       setBusy(false);

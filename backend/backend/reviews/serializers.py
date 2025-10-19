@@ -12,4 +12,4 @@ class ReviewSerializer(serializers.ModelSerializer):
             "reviewee", "reviewee_name",
             "rating", "text", "created_at", "is_approved"
         ]
-        read_only_fields = ["id", "created_at", "is_approved"]
+        read_only_fields = ["id", "created_at", "is_approved", "reviewer", "reviewer_name"]

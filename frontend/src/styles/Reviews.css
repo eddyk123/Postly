@@ -10,6 +10,7 @@
 .label input, .add-form input, .add-form textarea {
   height: 36px; padding: 0 10px; border: 1px solid #e5e7eb; border-radius: 8px; outline: none;
   background: #fff;
+  color: #111;
 }
 .label select {
   background: #fff;

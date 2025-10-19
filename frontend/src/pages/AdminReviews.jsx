@@ -24,7 +24,7 @@ export default function AdminReviews() {
 
   useEffect(() => { load(); }, []);
 
-  const act = async (id, op) => {
+  const approve = async (id) => {
     try {
       await api.post(`admin/reviews/${id}/approve/`);
       load();
@@ -65,8 +65,7 @@ export default function AdminReviews() {
             <div className="ellipsis">{r.text}</div>
             <div>{r.is_approved ? "Approved" : "Pending"}</div>
             <div className="row">
-              {!r.is_approved && <button className="btn" onClick={() => act(r.id,"approve")}>Approve</button>}
-              {r.is_approved && <button className="btn secondary" onClick={() => act(r.id,"reject")}>Reject</button>}
+              {!r.is_approved && <button className="btn" onClick={() => approve(r.id)}>Approve</button>}
               <button className="btn danger" onClick={() => del(r.id)}>Remove</button>
             </div>
           </div>
