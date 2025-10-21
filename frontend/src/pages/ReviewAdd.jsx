@@ -1,9 +1,9 @@
 import React, { useState } from "react";
-import api from "../api";
+import axios from "axios";
 import "../styles/Reviews.css";
 
 export default function ReviewAdd() {
-  const [reviewee, setReviewee] = useState("");
+  const [revieweeUsername, setRevieweeUsername] = useState("");
   const [rating, setRating] = useState(0);
   const [text, setText] = useState("");
   const [role, setRole] = useState("Poster / Freelancer");
@@ -13,19 +13,57 @@ export default function ReviewAdd() {
   const submit = async (e) => {
     e.preventDefault();
     setMsg("");
-    if (!reviewee || !/^\d+$/.test(reviewee.trim())) return setMsg("Reviewee needs to be a valid user ID.");
-    if (rating < 1 || rating > 5) return setMsg("Rating must be between 1 and 5.");
-    if (!text.trim()) return setMsg("Please write a review.");
+    const trimmedUsername = revieweeUsername.trim();
+    if (!trimmedUsername) {
+      setMsg("Reviewee username is required.");
+      return;
+    }
+    if (rating < 1 || rating > 5) {
+      setMsg("Rating must be between 1 and 5.");
+      return;
+    }
+    if (!text.trim()) {
+      setMsg("Please write a review.");
+      return;
+    }
     try {
       setBusy(true);
-      await api.post("reviews/", { reviewee: Number(reviewee), rating: Number(rating), text });
+      const token = localStorage.getItem("accessToken");
+      const config = {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      };
+
+      await axios.post(
+        "http://127.0.0.1:8000/api/reviews/",
+        {
+          reviewee_username: trimmedUsername,
+          rating: Number(rating),
+          text,
+        },
+        config
+      );
       setMsg("Review submitted successfully!");
       setText("");
       setRating(0);
+      setRevieweeUsername("");
     } catch (err) {
-        console.error(err.response?.data || err);
-      // console.error(err);
-      setMsg("Failed to submit review: please confirm you are logged in and the backend is running.");
+      console.error(err.response?.data || err);
+      if (err.response?.data?.reviewee_username) {
+        setMsg(err.response.data.reviewee_username);
+      } else if (err.response?.data?.reviewee) {
+        const message = Array.isArray(err.response.data.reviewee)
+          ? err.response.data.reviewee[0]
+          : err.response.data.reviewee;
+        setMsg(message);
+      } else if (err.response?.data?.detail) {
+        setMsg(err.response.data.detail);
+      } else {
+        setMsg(
+          "Failed to submit review: please confirm you are logged in and the backend is running."
+        );
+      }
     } finally {
       setBusy(false);
     }
@@ -39,7 +77,7 @@ export default function ReviewAdd() {
 
       <div className="rev-grid add">
         <aside className="task-card">
-          <div className="task-title">Task name, details</div>
+          <div className="task-title">Mark</div>
           <ul className="task-lines">
             <li /><li /><li /><li />
           </ul>
@@ -55,13 +93,12 @@ export default function ReviewAdd() {
         <section className="add-col">
           <form className="add-form" onSubmit={submit}>
             <label className="label">
-              <span>Reviewee User ID</span>
+              <span>Reviewee Username</span>
               <input
                 type="text"
-                inputMode="numeric"
-                placeholder="Enter the reviewee's user ID"
-                value={reviewee}
-                onChange={(e) => setReviewee(e.target.value)}
+                placeholder="Enter the reviewee's username"
+                value={revieweeUsername}
+                onChange={(e) => setRevieweeUsername(e.target.value)}
                 required
               />
             </label>

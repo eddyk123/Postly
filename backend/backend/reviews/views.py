@@ -23,9 +23,12 @@ class ReviewViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         qs = super().get_queryset()
         user_id = self.request.query_params.get("user")
+        username = self.request.query_params.get("username")
         sort = self.request.query_params.get("sort")
         if user_id:
             qs = qs.filter(reviewee_id=user_id)
+        if username:
+            qs = qs.filter(reviewee__username__iexact=username)
         if sort == "rating":
             qs = qs.order_by("-rating", "-created_at")
         return qs

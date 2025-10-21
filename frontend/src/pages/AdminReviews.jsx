@@ -8,6 +8,15 @@ export default function AdminReviews() {
   const [status, setStatus] = useState("all"); // all | pending | approved
   const [err, setErr] = useState("");
 
+  const authConfig = () => {
+    const token = localStorage.getItem("accessToken");
+    return {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    };
+  };
+
   const load = async () => {
     setErr("");
     try {
@@ -15,14 +24,10 @@ export default function AdminReviews() {
       // if (q) p.append("q", q);
       if (status !== "all") p.append("status", status);
 
-      const token = localStorage.getItem("accessToken");
-      const config = {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      };
-
-      const { data } = await axios.get(`http://127.0.0.1:8000/api/admin/reviews/${p.toString() ? "?" + p.toString() : ""}`, config);
+      const { data } = await axios.get(
+        `http://127.0.0.1:8000/api/admin/reviews/${p.toString() ? "?" + p.toString() : ""}`,
+        authConfig()
+      );
       setItems(data || []);
     } catch (e) {
       console.error(e);
@@ -34,14 +39,24 @@ export default function AdminReviews() {
 
   const approve = async (id) => {
     try {
-      await api.post(`admin/reviews/${id}/approve/`);
+      await axios.post(
+        `http://127.0.0.1:8000/api/admin/reviews/${id}/approve/`,
+        {},
+        authConfig()
+      );
       load();
     } catch (e) { console.error(e); }
   };
 
   const del = async (id) => {
     if (!confirm("Delete this review?")) return;
-    try { await api.delete(`admin/reviews/${id}/`); load(); } catch (e) { console.error(e); }
+    try {
+      await axios.delete(
+        `http://127.0.0.1:8000/api/admin/reviews/${id}/`,
+        authConfig()
+      );
+      load();
+    } catch (e) { console.error(e); }
   };
 
   return (

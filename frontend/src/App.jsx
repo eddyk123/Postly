@@ -13,6 +13,7 @@ import Settings from './pages/Setttings';
 import MyContracts from './pages/MyContracts';
 import ContractDetail from './pages/ContractDetail';
 import ReviewsBrowse from "./pages/ReviewsBrowse";
+import ReviewsUser from "./pages/ReviewsUser";
 import ReviewAdd from "./pages/ReviewAdd";
 import AdminShell from "./pages/AdminShell";
 import AdministrationPanel from "./pages/AdministrationPanel";
@@ -40,6 +41,7 @@ function App() {
        <Route path="contracts" element={<MyContracts />} />
        <Route path="contracts/:id" element={<ContractDetail />} />
        <Route path="reviews" element={<ReviewsBrowse />} />
+       <Route path="reviews/user/:username" element={<ReviewsUser />} />
        <Route path="reviews/add" element={<ReviewAdd />} />
 
        <Route path="admin" element={<AdminShell />}>

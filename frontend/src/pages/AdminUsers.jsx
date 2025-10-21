@@ -7,17 +7,23 @@ export default function AdminUsers() {
   const [q, setQ] = useState("");
   const [err, setErr] = useState("");
 
+  const authConfig = () => {
+    const token = localStorage.getItem("accessToken");
+    return {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    };
+  };
+
   const load = async () => {
     setErr("");
     try {
       const p = new URLSearchParams(); if (q) p.append("q", q);
-      const token = localStorage.getItem("accessToken");
-      const config = {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      };
-      const { data } = await axios.get(`http://127.0.0.1:8000/api/admin/users/${p.toString() ? "?" + p.toString() : ""}`, config);
+      const { data } = await axios.get(
+        `http://127.0.0.1:8000/api/admin/users/${p.toString() ? "?" + p.toString() : ""}`,
+        authConfig()
+      );
       setItems(data || []);
     } catch (e) {
       console.error(e);
@@ -29,12 +35,26 @@ export default function AdminUsers() {
 
   const toggleActive = async (u) => {
     const op = u.is_active ? "deactivate" : "activate";
-    try { await api.post(`admin/users/${u.id}/${op}/`); load(); } catch (e) { console.error(e); }
+    try {
+      await axios.post(
+        `http://127.0.0.1:8000/api/admin/users/${u.id}/${op}/`,
+        {},
+        authConfig()
+      );
+      load();
+    } catch (e) { console.error(e); }
   };
 
   const forceLogout = async (u) => {
     if (!confirm("Force logout this user?")) return;
-    try { await api.post(`admin/users/${u.id}/logout/`); alert("done."); } catch (e) { alert("server not support."); }
+    try {
+      await axios.post(
+        `http://127.0.0.1:8000/api/admin/users/${u.id}/logout/`,
+        {},
+        authConfig()
+      );
+      alert("done.");
+    } catch (e) { alert("server not support."); }
   };
 
   const exportCSV = () => {

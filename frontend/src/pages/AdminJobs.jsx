@@ -7,17 +7,23 @@ export default function AdminJobs() {
   const [q, setQ] = useState("");
   const [err, setErr] = useState("");
 
+  const authConfig = () => {
+    const token = localStorage.getItem("accessToken");
+    return {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    };
+  };
+
   const load = async () => {
     setErr("");
     try {
       const p = new URLSearchParams(); if (q) p.append("q", q);
-      const token = localStorage.getItem("accessToken");
-      const config = {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      };
-      const { data } = await axios.get(`http://127.0.0.1:8000/api/admin/jobs/${p.toString() ? "?" + p.toString() : ""}`, config);
+      const { data } = await axios.get(
+        `http://127.0.0.1:8000/api/admin/jobs/${p.toString() ? "?" + p.toString() : ""}`,
+        authConfig()
+      );
       setItems(Array.isArray(data) ? data : []);
       if (!Array.isArray(data) && data?.detail) setErr(data.detail);
     } catch (e) { console.error(e); setErr("Failed to load jobs."); }
@@ -25,8 +31,22 @@ export default function AdminJobs() {
 
   useEffect(() => { load(); }, []);
 
-  const approve = async (id) => { await api.post(`admin/jobs/${id}/approve/`); load(); };
-  const remove = async (id) => { if (!confirm("Delete this job?")) return; await api.delete(`admin/jobs/${id}/`); load(); };
+  const approve = async (id) => {
+    await axios.post(
+      `http://127.0.0.1:8000/api/admin/jobs/${id}/approve/`,
+      {},
+      authConfig()
+    );
+    load();
+  };
+  const remove = async (id) => {
+    if (!confirm("Delete this job?")) return;
+    await axios.delete(
+      `http://127.0.0.1:8000/api/admin/jobs/${id}/`,
+      authConfig()
+    );
+    load();
+  };
 
   return (
     <div className="admin-wrap">
