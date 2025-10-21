@@ -92,27 +92,23 @@ export default function ReviewsUser() {
       </div>
 
       <div className="rev-grid">
-        <aside className="task-card">
-          <div className="task-title">Mark</div>
-          <ul className="task-lines">
-            <li />
-            <li />
-            <li />
-            <li />
-          </ul>
-          <div className="stars-row">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <span
-                key={i}
-                className={i < Math.round(avgRating) ? "star filled" : "star"}
-              >
-                ★
-              </span>
-            ))}
-            <span className="star-label">
+        <aside className="task-card summary-card">
+          <div className="task-title">Average Rating</div>
+          <div className="summary-rating">
+            <div className="stars-row">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <span
+                  key={i}
+                  className={i < Math.round(avgRating) ? "star filled" : "star"}
+                >
+                  ★
+                </span>
+              ))}
+            </div>
+            <div className="star-label">
               Avg {avgRating}/5 ({items.length} review
               {items.length === 1 ? "" : "s"})
-            </span>
+            </div>
           </div>
         </aside>
 

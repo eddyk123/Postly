@@ -54,7 +54,7 @@ class AdminSummaryView(APIView):
         job_status = {"completed": 0, "ongoing": 0, "pending": 0}
         try:
             try:
-                Job = apps.get_model('core', 'Job') 
+                Job = apps.get_model('core', 'Task') 
             except LookupError:
                 Job = None
 
@@ -201,27 +201,27 @@ class AdminUserViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
         return Response({'status': 'logged out (blacklisted tokens)'})
 
 
-# ---------- Jobs Management ----------
-class AdminJobSerializer(serializers.ModelSerializer):
+# ---------- Tasks Management ----------
+class AdminTaskSerializer(serializers.ModelSerializer):
     class Meta:
         model = None  
         fields = '__all__'
 
 
-class AdminJobViewSet(mixins.ListModelMixin,
+class AdminTaskViewSet(mixins.ListModelMixin,
                       mixins.DestroyModelMixin,
                       viewsets.GenericViewSet):
     permission_classes = [IsAdminUser]
-    serializer_class = AdminJobSerializer
+    serializer_class = AdminTaskSerializer
 
-    def _job_model(self):
-        return apps.get_model('core', 'Job')
+    def _task_model(self):
+        return apps.get_model('core', 'Task')
 
     def get_queryset(self):
-        Job = self._job_model()
-        if not Job:
-            return Job  # None
-        qs = Job.objects.all().order_by('-id')
+        Task = self._task_model()
+        if not Task:
+            return Task  # None
+        qs = Task.objects.all().order_by('-id')
         q = self.request.query_params.get('q', '').strip()
         if q:
             try:
@@ -235,29 +235,29 @@ class AdminJobViewSet(mixins.ListModelMixin,
         return qs
 
     def list(self, request, *args, **kwargs):
-        Job = self._job_model()
-        if not Job:
-            return Response({'detail': 'Job model not implemented yet.'}, status=501)
-        self.serializer_class.Meta.model = Job
+        Task = self._task_model()
+        if not Task:
+            return Response({'detail': 'Task model not implemented yet.'}, status=501)
+        self.serializer_class.Meta.model = Task
         qs = self.get_queryset()
-        data = AdminJobSerializer(qs[:200], many=True).data
+        data = AdminTaskSerializer(qs[:200], many=True).data
         return Response(data)
 
     @action(methods=['post'], detail=True)
     def approve(self, request, pk=None):
-        Job = self._job_model()
-        if not Job:
-            return Response({'detail': 'Job model not implemented yet.'}, status=501)
-        job = Job.objects.get(pk=pk)
+        Task = self._task_model()
+        if not Task:
+            return Response({'detail': 'Task model not implemented yet.'}, status=501)
+        task = Task.objects.get(pk=pk)
         changed = False
-        if hasattr(job, 'is_approved'):
-            job.is_approved = True; changed = True
-        if hasattr(job, 'status'):
+        if hasattr(task, 'is_approved'):
+            task.is_approved = True; changed = True
+        if hasattr(task, 'status'):
             try:
-                job.status = 'approved'; changed = True
+                task.status = 'approved'; changed = True
             except Exception:
                 pass
         if changed:
-            job.save()
+            task.save()
             return Response({'status': 'approved'})
-        return Response({'detail': 'No approvable field on Job model.'}, status=501)
+        return Response({'detail': 'No approvable field on Task model.'}, status=501)

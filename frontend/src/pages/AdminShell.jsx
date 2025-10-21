@@ -7,7 +7,7 @@ export default function AdminShell() {
     <div className="admin-shell">
       <aside className="admin-side">
         <NavLink to="/admin/panel" className="side-link">Dashboard</NavLink>
-        <NavLink to="/admin/jobs" className="side-link">Jobs</NavLink>
+        <NavLink to="/admin/tasks" className="side-link">Tasks</NavLink>
         <NavLink to="/admin/reviews" className="side-link">Reviews</NavLink>
         <NavLink to="/admin/users" className="side-link">Users</NavLink>
       </aside>

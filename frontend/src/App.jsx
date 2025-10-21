@@ -17,7 +17,7 @@ import ReviewsUser from "./pages/ReviewsUser";
 import ReviewAdd from "./pages/ReviewAdd";
 import AdminShell from "./pages/AdminShell";
 import AdministrationPanel from "./pages/AdministrationPanel";
-import AdminJobs from "./pages/AdminJobs";
+import AdminTasks from "./pages/AdminTasks";
 import AdminReviews from "./pages/AdminReviews";
 import AdminUsers from "./pages/AdminUsers";
 
@@ -46,7 +46,7 @@ function App() {
 
        <Route path="admin" element={<AdminShell />}>
           <Route path="panel" element={<AdministrationPanel />} />
-          <Route path="jobs" element={<AdminJobs />} />
+          <Route path="tasks" element={<AdminTasks />} />
           <Route path="reviews" element={<AdminReviews />} />
           <Route path="users" element={<AdminUsers />} />
        </Route>

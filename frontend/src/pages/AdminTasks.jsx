@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import "../styles/Admin.css";
 
-export default function AdminJobs() {
+export default function AdminTasks() {
   const [items, setItems] = useState([]);
   const [q, setQ] = useState("");
   const [err, setErr] = useState("");
@@ -21,28 +21,28 @@ export default function AdminJobs() {
     try {
       const p = new URLSearchParams(); if (q) p.append("q", q);
       const { data } = await axios.get(
-        `http://127.0.0.1:8000/api/admin/jobs/${p.toString() ? "?" + p.toString() : ""}`,
+        `http://127.0.0.1:8000/api/admin/tasks/${p.toString() ? "?" + p.toString() : ""}`,
         authConfig()
       );
       setItems(Array.isArray(data) ? data : []);
       if (!Array.isArray(data) && data?.detail) setErr(data.detail);
-    } catch (e) { console.error(e); setErr("Failed to load jobs."); }
+    } catch (e) { console.error(e); setErr("Failed to load tasks."); }
   };
 
   useEffect(() => { load(); }, []);
 
   const approve = async (id) => {
     await axios.post(
-      `http://127.0.0.1:8000/api/admin/jobs/${id}/approve/`,
+      `http://127.0.0.1:8000/api/admin/tasks/${id}/approve/`,
       {},
       authConfig()
     );
     load();
   };
   const remove = async (id) => {
-    if (!confirm("Delete this job?")) return;
+    if (!confirm("Delete this task?")) return;
     await axios.delete(
-      `http://127.0.0.1:8000/api/admin/jobs/${id}/`,
+      `http://127.0.0.1:8000/api/admin/tasks/${id}/`,
       authConfig()
     );
     load();
@@ -50,10 +50,10 @@ export default function AdminJobs() {
 
   return (
     <div className="admin-wrap">
-      <h2>Jobs management</h2>
+      <h2>Tasks management</h2>
 
       <div className="tool-row">
-        <input className="ipt" placeholder="Search job title/desc/category" value={q} onChange={e=>setQ(e.target.value)} />
+        <input className="ipt" placeholder="Search task title/desc/category" value={q} onChange={e=>setQ(e.target.value)} />
         <button className="btn" onClick={load}>Search</button>
       </div>
 
@@ -76,7 +76,7 @@ export default function AdminJobs() {
             </div>
           </div>
         ))}
-        {!items.length && <div className="empty">No jobs</div>}
+        {!items.length && <div className="empty">No tasks</div>}
       </div>
     </div>
   );

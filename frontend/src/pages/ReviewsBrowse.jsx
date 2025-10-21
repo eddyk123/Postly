@@ -29,6 +29,7 @@ export default function ReviewsBrowse() {
             type="text"
             placeholder="Enter a username"
             value={username}
+            autoComplete="off"
             onChange={(e) => setUsername(e.target.value)}
           />
         </label>

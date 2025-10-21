@@ -77,7 +77,7 @@ export default function ReviewAdd() {
 
       <div className="rev-grid add">
         <aside className="task-card">
-          <div className="task-title">Mark</div>
+          <div className="task-title">Rating</div>
           <ul className="task-lines">
             <li /><li /><li /><li />
           </ul>
