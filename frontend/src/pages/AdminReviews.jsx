@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import api from "../api";
+import axios from "axios";
 import "../styles/Admin.css";
 
 export default function AdminReviews() {
@@ -14,7 +14,15 @@ export default function AdminReviews() {
       const p = new URLSearchParams();
       // if (q) p.append("q", q);
       if (status !== "all") p.append("status", status);
-      const { data } = await api.get(`admin/reviews/${p.toString() ? "?" + p.toString() : ""}`);
+
+      const token = localStorage.getItem("accessToken");
+      const config = {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      };
+
+      const { data } = await axios.get(`http://127.0.0.1:8000/api/admin/reviews/${p.toString() ? "?" + p.toString() : ""}`, config);
       setItems(data || []);
     } catch (e) {
       console.error(e);

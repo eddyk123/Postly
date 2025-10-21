@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import api from "../api";
+import axios from "axios";
 import "../styles/Admin.css";
 
 export default function AdminUsers() {
@@ -11,7 +11,13 @@ export default function AdminUsers() {
     setErr("");
     try {
       const p = new URLSearchParams(); if (q) p.append("q", q);
-      const { data } = await api.get(`admin/users/${p.toString() ? "?" + p.toString() : ""}`);
+      const token = localStorage.getItem("accessToken");
+      const config = {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      };
+      const { data } = await axios.get(`http://127.0.0.1:8000/api/admin/users/${p.toString() ? "?" + p.toString() : ""}`, config);
       setItems(data || []);
     } catch (e) {
       console.error(e);

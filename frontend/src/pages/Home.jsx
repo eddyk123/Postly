@@ -8,13 +8,13 @@ import "../styles/Home.css";
 
 export default function Home(){
     const navigate = useNavigate()
-    const { loggedIn, username } = useContext(AuthContext);
+    const { loggedIn, user } = useContext(AuthContext);
    
    
     return (
 
         <div>
-            {loggedIn ? (<h2>Welcome, {username}</h2>):
+            {loggedIn ? (<h2>Welcome, {user?.username}</h2>):
              (<h2> Please Login</h2>)
              }
 

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import api from "../api";
+import axios from "axios";
 import "../styles/Reviews.css";
 import { Link } from "react-router-dom";
 
@@ -22,8 +22,16 @@ export default function ReviewsBrowse() {
         params.append("user", userId.trim());
       }
       if (sort === "rating") params.append("sort", "rating");
-      const url = `reviews/${params.toString() ? "?" + params.toString() : ""}`;
-      const { data } = await api.get(url);
+      const url = `http://127.0.0.1:8000/api/reviews/${params.toString() ? "?" + params.toString() : ""}`;
+      
+      const token = localStorage.getItem("accessToken");
+      const config = {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      };
+
+      const { data } = await axios.get(url, config);
       setItems(Array.isArray(data) ? data : []);
       setPage(1); 
     } catch (e) {

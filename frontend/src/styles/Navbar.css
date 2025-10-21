@@ -41,6 +41,7 @@ nav ul{
     min-width: 150px;
     box-shadow: 0 4px 10px rgba(0,0,0,0.15);
     z-index: 2000;
+    overflow: hidden; 
   }
   
   .profile-dropdown a,

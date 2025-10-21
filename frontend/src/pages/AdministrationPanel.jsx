@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import api from "../api";
+import axios from "axios";
 import "../styles/Admin.css";
 
 export default function AdministrationPanel() {
@@ -14,7 +14,13 @@ export default function AdministrationPanel() {
     if (!t) { setErr("Please login as an admin."); setLoading(false); return; }
     (async () => {
       try {
-        const res = await api.get("admin/summary/");
+        const token = localStorage.getItem("accessToken");
+        const config = {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        };
+        const res = await axios.get("http://127.0.0.1:8000/api/admin/summary/", config);
         setData(res.data);
       } catch (e) {
         console.error(e);

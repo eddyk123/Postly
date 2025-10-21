@@ -6,7 +6,7 @@ import "../styles/Login.css";
 
 export default function Login() {
   const navigate = useNavigate();
-  const { setLoggedIn, setUsername } = useContext(AuthContext);
+  const { login } = useContext(AuthContext);
 
   const [formData, setFormData] = useState({
     email: "",
@@ -33,21 +33,11 @@ export default function Login() {
     try {
       const response = await axios.post("http://127.0.0.1:8000/api/login/", formData);
       // Save tokens
-      const access = response.data.tokens.access; // try both shapes
-      const refresh = response.data.tokens.refresh;
-      if (access) localStorage.setItem("accessToken", access);
-      if (refresh) localStorage.setItem("refreshToken", refresh);
-      if (access || refresh) {
-        localStorage.setItem("authTokens", JSON.stringify({ access, refresh }));
-      }
-
-      // Immediately fetch the user using the new access token
-      const config = { headers: { Authorization: `Bearer ${access}` } };
-      const userRes = await axios.get("http://127.0.0.1:8000/api/user/", config);
-
-      // Update AuthContext so UI updates instantly
-      setLoggedIn(true);
-      setUsername(userRes.data.username ?? userRes.data.user?.username ?? "");
+      const access = response.data.tokens.access
+      const refresh = response.data.tokens.refresh 
+      
+      // Use the login function from context
+      login(access, refresh, response.data);
 
       setSuccessMessage("Login Successful!");
       setError(null);
