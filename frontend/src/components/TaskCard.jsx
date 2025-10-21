@@ -1,6 +1,15 @@
 import React from "react";
 import "../styles/TaskCard.css";
 
+const truncateAddress = (address) => {
+	if (!address) return '';
+	const parts = address.split(',');
+	if (parts.length > 3) {
+		return `${parts[0]}, ${parts[1]}, ${parts[2]}`;
+	}
+	return address;
+};
+
 export default function TaskCard({ task, onTaskClick }) {
   const getStatusClass = (status) => {
     return status.toLowerCase(); // convert them to lower case for css files
@@ -14,7 +23,7 @@ export default function TaskCard({ task, onTaskClick }) {
         <div className="avatar">{avatarLetter}</div>
         <div className="task-details">
           <p className="task-title">{task.title}</p>
-          <p className="task-location">{task.location}</p>
+          <p className="task-location">{truncateAddress(task.location)}</p>
           <div className="task-status-container">
             <span className={`status-badge ${getStatusClass(task.status)}`}>
               {task.status}

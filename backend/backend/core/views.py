@@ -13,6 +13,7 @@ from .permissions import IsBidOwner, IsContractParty
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from rest_framework.exceptions import PermissionDenied, ValidationError
+import requests
 
 from .throttles import LoginThrottle
 
@@ -288,3 +289,36 @@ class ModificationRequestUpdateAPIView(generics.UpdateAPIView):
 
         updated_contract_serializer = ServiceContractSerializer(contract)
         return Response(updated_contract_serializer.data)
+    
+class GeocodeAddressAPIView(APIView):
+	permission_classes = [IsAuthenticated]
+
+	def post(self, request, *args, **kwargs):
+        #External API View that calls Nominatm which on success returns a 
+        # standardized address and coordinates as strings
+		address = request.data.get('address')
+		if not address:
+			return Response({'error': 'Address is required.'}, status=status.HTTP_400_BAD_REQUEST)
+
+		headers = {'User-Agent': 'ELEC3609-Project'}
+		params = {'q': address, 'format': 'json', 'limit': 1}
+
+		try:
+			response = requests.get('https://nominatim.openstreetmap.org/search', params=params,
+	headers=headers)
+			response.raise_for_status()
+			results = response.json()
+
+			if results:
+				location = results[0]
+				return Response({
+					'location': location.get('display_name'),
+					'latitude': location.get('lat'),
+					'longitude': location.get('lon'),
+				})
+			else:
+				return Response({'error': 'Address not found.'}, status=status.HTTP_404_NOT_FOUND)
+
+		except requests.exceptions.RequestException as e:
+			return Response({'error': f'Could not connect to geocoding service.'},
+	status=status.HTTP_503_SERVICE_UNAVAILABLE)
