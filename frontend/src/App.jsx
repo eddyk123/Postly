@@ -10,6 +10,8 @@ import PostTask from './pages/PostTask'
 import MyTasks from './pages/MyTasks'
 import EditProfile from './pages/EditProfile';
 import Settings from './pages/Setttings';
+import MyContracts from './pages/MyContracts';
+import ContractDetail from './pages/ContractDetail';
 
 function App() {
 
@@ -28,6 +30,8 @@ function App() {
        <Route path="my-tasks" element={<MyTasks />} />
        <Route path="profile" element={<EditProfile />}/>
        <Route path="settings" element={<Settings />}/>
+       <Route path="contracts" element={<MyContracts />} />
+       <Route path="contracts/:id" element={<ContractDetail />} />
      </Route>
    </Routes>
    </BrowserRouter> 

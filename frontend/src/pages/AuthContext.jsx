@@ -6,6 +6,7 @@ export const AuthContext = createContext();
 export const AuthProvider = ({ children }) => {
   const [loggedIn, setLoggedIn] = useState(false);
   const [username, setUsername] = useState("");
+  const [user, setUser] = useState(null);
   const [token, setToken] = useState("");
   const [isLoading, setIsLoading] = useState(true);
 
@@ -25,15 +26,17 @@ export const AuthProvider = ({ children }) => {
             config
           );
           setLoggedIn(true);
-          setUsername(response.data.username);
+          setUser(response.data);
         } else {
           setLoggedIn(false);
+          setUser(null);
           setUsername("");
           setToken("");
         }
       } catch (error) {
         console.error("Auth check failed:", error);
         setLoggedIn(false);
+        setUser(null);
         setUsername("");
         setToken("");
         // Clear invalid token
@@ -54,6 +57,7 @@ export const AuthProvider = ({ children }) => {
     setLoggedIn(true);
     setUsername(userData.username);
     setIsLoading(false);
+    setUser(userData);
   };
 
   const logout = () => {
@@ -62,6 +66,7 @@ export const AuthProvider = ({ children }) => {
     setToken("");
     setLoggedIn(false);
     setUsername("");
+    setUser(null);
   };
 
   return (
@@ -74,7 +79,9 @@ export const AuthProvider = ({ children }) => {
         token, 
         isLoading,
         login, 
-        logout 
+        logout,
+        user,
+        setUser
       }}
     >
       {children}
