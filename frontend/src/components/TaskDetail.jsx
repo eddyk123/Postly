@@ -12,7 +12,7 @@ export default function TaskDetail({ taskId, onBidSuccess, onClose }) {
   const [error, setError] = useState("");
   const { user } = useContext(AuthContext);
   const [editingBidId, setEditingBidId] = useState(null);
-
+  console.log(user);
   useEffect(() => {
     const fetchTask = async () => {
       setLoading(true);

@@ -38,11 +38,33 @@ class UserLoginAPIView(GenericAPIView):
     serializer_class = UserLoginSerializer
     #so the person cannot spam login /brute force
     throttle_classes = [LoginThrottle]
+
     
     def post(self, request, *args, **kwargs):
+        email = request.data.get("email")
+    
+        # check if user exists and is locked
+        try:
+            user = CustomUser.objects.get(email=email)
+            if user.check_lockout():
+                return Response(
+                    {"detail": "Account locked. Try again later."},
+                    status=status.HTTP_403_FORBIDDEN,
+                )
+        except CustomUser.DoesNotExist:
+            user = None  # allow serializer to handle invalid login
+
         serializer = self.get_serializer(data= request.data)
         serializer.is_valid(raise_exception=True)
         user = serializer.validated_data
+
+        #checks if the max failed attemps are reached
+        if user.check_lockout():
+            return Response(
+                {"detail": f"Account locked. Try again later."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
         serializer = CustomUserSerializer(user)
         token = RefreshToken.for_user(user)
         data = serializer.data
@@ -55,6 +77,10 @@ class UserLoginAPIView(GenericAPIView):
                 cache_key = throttle.get_cache_key(request, self)
                 if cache_key:
                     throttle.cache.delete(cache_key)
+
+        user.failed_login_attempts = 0
+        user.save(update_fields=["failed_login_attempts"])
+
         return Response(data, status=status.HTTP_200_OK)
     
 class UserLogoutAPIView(GenericAPIView):
@@ -76,6 +102,29 @@ class UserInfoAPIView(RetrieveAPIView):
     
     def get_object(self):
         return self.request.user
+
+class DeleteUserAPIView(APIView):
+    permission_classes = (IsAuthenticated,)
+    serializer_class = CustomUserSerializer
+
+    def delete(self, request, *args, **kwargs):
+        user = request.user
+        user.delete()
+        return Response({"message": "Account deleted successfully"}, status=status.HTTP_200_OK)
+    
+from rest_framework.parsers import MultiPartParser, FormParser
+
+class UserUpdateAPIView(GenericAPIView):
+    permission_classes = (IsAuthenticated,)
+    serializer_class = UserUpdateSerializer
+    parser_classes = (MultiPartParser, FormParser)
+
+    def put(self, request, *args, **kwargs):
+        serializer = self.get_serializer(request.user, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
 
 # ---------------- TAGS ---------------- #
 class TagListAPIView(ListAPIView):

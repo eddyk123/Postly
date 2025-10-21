@@ -5,7 +5,7 @@ import { AuthContext } from "./AuthContext";
 import axios from "axios";
 
 export default function Navbar() {
-  const { loggedIn, user, setLoggedIn, setUser } = useContext(AuthContext);
+  const { loggedIn, username, logout, isLoading } = useContext(AuthContext);
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
   const location = useLocation();
 
@@ -23,7 +23,7 @@ export default function Navbar() {
     // also on window resize
     window.addEventListener('resize', calculateHeight);
     return () => window.removeEventListener('resize', calculateHeight);
-  }, [loggedIn, user, location, isProfileDropdownOpen]);
+  }, [loggedIn, username, location, isProfileDropdownOpen]);
 
 
   const handleProfileClick = () => {
@@ -46,13 +46,9 @@ export default function Navbar() {
     } catch (error) {
       console.error("Failed to logout", error.response?.data || error.message);
     } finally {
-      // Always clear tokens locally
-      localStorage.removeItem("accessToken");
-      localStorage.removeItem("refreshToken");
-      setLoggedIn(false);
-      setUser(null);
+      // Use the logout function from context
+      logout();
       setIsProfileDropdownOpen(false);
-     
     }
   };
 
@@ -78,7 +74,7 @@ export default function Navbar() {
         </ul>
 
         <ul className="nav-right">
-          {!loggedIn && (
+          {!isLoading && !loggedIn && (
             <>
               <li>
                 <NavLink to="/register">Signup</NavLink>
@@ -91,15 +87,23 @@ export default function Navbar() {
             </>
           )}
 
-          {loggedIn && (
+          {!isLoading && loggedIn && (
             <li style={{ position: "relative" }}>
-              <button onClick={handleProfileClick}>{user?.username} ⌄</button>
+              <button onClick={handleProfileClick}>{username} ⌄</button>
               {isProfileDropdownOpen && (
                 <div className="profile-dropdown">
-                  <Link to="/profile">View Profile</Link>
+                  <Link to="/profile" onClick={handleProfileClick}>View Profile</Link>
+                  <Link to="/settings" onClick={handleProfileClick}> Settings </Link>
                   <button onClick={handleLogout}>Logout</button>
+                
                 </div>
               )}
+            </li>
+          )}
+
+          {isLoading && (
+            <li>
+              <span>Loading...</span>
             </li>
           )}
         </ul>

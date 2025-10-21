@@ -5,16 +5,20 @@ export const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
   const [loggedIn, setLoggedIn] = useState(false);
+  const [username, setUsername] = useState("");
   const [user, setUser] = useState(null);
+  const [token, setToken] = useState("");
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     const checkLoggedInUser = async () => {
       try {
-        const token = localStorage.getItem("accessToken");
-        if (token) {
+        const storedToken = localStorage.getItem("accessToken");
+        if (storedToken) {
+          setToken(storedToken);
           const config = {
             headers: {
-              Authorization: `Bearer ${token}`,
+              Authorization: `Bearer ${storedToken}`,
             },
           };
           const response = await axios.get(
@@ -26,19 +30,59 @@ export const AuthProvider = ({ children }) => {
         } else {
           setLoggedIn(false);
           setUser(null);
+          setUsername("");
+          setToken("");
         }
       } catch (error) {
+        console.error("Auth check failed:", error);
         setLoggedIn(false);
         setUser(null);
+        setUsername("");
+        setToken("");
+        // Clear invalid token
+        localStorage.removeItem("accessToken");
+        localStorage.removeItem("refreshToken");
+      } finally {
+        setIsLoading(false);
       }
     };
 
     checkLoggedInUser();
   }, []);
 
+  const login = (accessToken, refreshToken, userData) => {
+    localStorage.setItem("accessToken", accessToken);
+    localStorage.setItem("refreshToken", refreshToken);
+    setToken(accessToken);
+    setLoggedIn(true);
+    setUsername(userData.username);
+    setIsLoading(false);
+    setUser(userData);
+  };
+
+  const logout = () => {
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("refreshToken");
+    setToken("");
+    setLoggedIn(false);
+    setUsername("");
+    setUser(null);
+  };
+
   return (
     <AuthContext.Provider
-      value={{ loggedIn, setLoggedIn, user, setUser,username: user ? user.username : null }}
+      value={{ 
+        loggedIn, 
+        setLoggedIn, 
+        username, 
+        setUsername, 
+        token, 
+        isLoading,
+        login, 
+        logout,
+        user,
+        setUser
+      }}
     >
       {children}
     </AuthContext.Provider>
