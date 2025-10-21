@@ -68,6 +68,9 @@ export default function Navbar() {
           <li>
             <NavLink to="/my-tasks">My Tasks</NavLink>
           </li>
+          <li>
+            <NavLink to="/contracts">My Contracts</NavLink>
+          </li>
         </ul>
 
         <ul className="nav-right">

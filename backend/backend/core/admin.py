@@ -50,3 +50,4 @@ class AttachmentAdmin(admin.ModelAdmin):
     search_fields = ("task__title",)
 
 admin.site.register(Bid)
+admin.site.register(ServiceContract)

@@ -1,18 +1,18 @@
 .browse-tasks-container {
-    display: flex;
-    height: calc(100vh - var(--navbar-height, 64px)); 
-    background-color:  #aaaaaa;
-  }
-  
-  .task-list-column {
-    width: 450px;
-    overflow-y: auto; 
-    padding: 20px;
-    border-right: 1px solid #e0e0e0;
-  }
-  
-  .map-column {
-    flex-grow: 1; 
-    height: 100%;
-  }
-  
+  display: flex;
+  height: calc(100vh - var(--navbar-height, 64px));
+}
+
+.task-list-column {
+  width: 400px;
+  flex-shrink: 0;
+  overflow-y: auto;
+  border-right: 1px solid #ccc;
+  background-color: #f9f9f9;
+}
+
+.task-detail-column {
+  flex-grow: 1;
+  overflow-y: auto;
+  position: relative;
+}
