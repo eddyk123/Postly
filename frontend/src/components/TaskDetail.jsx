@@ -124,7 +124,7 @@ export default function TaskDetail({ taskId, onBidSuccess, onClose }) {
       </div>
       <div className="task-body">
         <p>{task.description}</p>
-        <p><strong>Location:</strong> {task.location}</p>
+        <p><strong>Location:</strong> {task.location || 'Not available'}</p>
         <p><strong>Due Date:</strong> {task.due_date}</p>
         <p><strong>Posted by:</strong> {task.poster.username}</p>
       </div>

@@ -3,15 +3,9 @@ import axios from "axios";
 import TaskList from "../components/TaskList";
 import TaskDetail from "../components/TaskDetail";
 import { AuthContext } from "./AuthContext";
+import Map from "../components/Map";
 import "../styles/BrowseTasks.css";
 
-//placeholder for map component
-const MapPlaceholder = () => (
-  <div style={{ padding: '20px', textAlign: 'center', height: '100%', backgroundColor: '#f0f0f0' }}>
-    <h2>Map View</h2>
-    <p>(map implementation here)</p>
-  </div>
-);
 
 export default function BrowseTasks(){
   const [tasks, setTasks] = useState([]);
@@ -80,7 +74,7 @@ export default function BrowseTasks(){
             onClose={handleTaskDeselect}
           />
         ) : (
-          <MapPlaceholder />
+          <Map tasks={tasks} onTaskClick={handleTaskSelect} />
         )}
       </div>
     </div>

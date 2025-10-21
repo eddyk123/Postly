@@ -38,7 +38,7 @@ export const AuthProvider = ({ children }) => {
 
   return (
     <AuthContext.Provider
-      value={{ loggedIn, setLoggedIn, user, setUser }}
+      value={{ loggedIn, setLoggedIn, user, setUser,username: user ? user.username : null }}
     >
       {children}
     </AuthContext.Provider>

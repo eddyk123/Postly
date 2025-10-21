@@ -124,5 +124,5 @@ class TaskSerializer(serializers.ModelSerializer):
     class Meta:
         model = Task
         fields = ["id", "poster", "title", "description",
-        "budget", "location","status","created_at",
+        "budget", "location","latitude", "longitude","status","created_at",
         "due_date", "tags", "attachments","bids","contract"]
