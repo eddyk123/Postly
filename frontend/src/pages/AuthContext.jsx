@@ -1,5 +1,5 @@
 import React, { createContext, useState, useEffect } from "react";
-import api from "../api";
+import axios from "../axios";
 
 export const AuthContext = createContext();
 
