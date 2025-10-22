@@ -12,7 +12,7 @@ from rest_framework.exceptions import ValidationError
 from .permissions import IsBidOwner, IsContractParty
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
-from rest_framework.exceptions import PermissionDenied, ValidationError
+from rest_framework.exceptions import PermissionDenied, ValidationError, AuthenticationFailed
 import requests
 
 from .throttles import LoginThrottle
@@ -54,8 +54,13 @@ class UserLoginAPIView(GenericAPIView):
         except CustomUser.DoesNotExist:
             user = None  # allow serializer to handle invalid login
 
-        serializer = self.get_serializer(data= request.data)
-        serializer.is_valid(raise_exception=True)
+        try:
+            serializer = self.get_serializer(data=request.data)
+            serializer.is_valid(raise_exception=True)
+        except ValidationError:
+            # convert 400 -> 401 for failed login (apparently better error code for this issue)
+            raise AuthenticationFailed("Invalid email or password")
+
         user = serializer.validated_data
 
         #checks if the max failed attemps are reached
@@ -133,17 +138,16 @@ class TagListAPIView(ListAPIView):
     permission_classes = [AllowAny]
 
 
-# ---------------- TASKS ---------------- #
-class TaskCreateAPIView(GenericAPIView):
-    serializer_class = TaskSerializer
-    permission_classes = [IsAuthenticated]
+# # ---------------- TASKS ---------------- #
+# class TaskCreateAPIView(GenericAPIView):
+#     serializer_class = TaskSerializer
+#     permission_classes = [IsAuthenticated]
 
-    def post(self, request, *args, **kwargs):
-        serializer = self.get_serializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        task = serializer.save()
-        task = serializer.save(poster=request.user)
-        return Response(serializer.data, status=status.HTTP_201_CREATED)
+#     def post(self, request, *args, **kwargs):
+#         serializer = self.get_serializer(data=request.data)
+#         serializer.is_valid(raise_exception=True)
+#         task = serializer.save(poster=request.user)
+#         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
 
 class TaskListAPIView(ListAPIView):
