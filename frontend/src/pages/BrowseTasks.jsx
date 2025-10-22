@@ -1,59 +1,83 @@
-import React from "react";
+import React, { useState, useEffect, useContext } from "react";
+import axios from "axios";
 import TaskList from "../components/TaskList";
+import TaskDetail from "../components/TaskDetail";
+import { AuthContext } from "./AuthContext";
+import Map from "../components/Map";
 import "../styles/BrowseTasks.css";
-
-const placeholderTasks = [
-    {
-      id: 1,
-      title: "Assemble flat pack wardrobe",
-      location: "Camperdown NSW",
-      status: "OPEN",
-      dueDate: "tomorrow",
-      price: 50,
-      userAvatarUrl: "",
-    },
-    {
-      id: 2,
-      title: "Clean 2 bedroom apartment",
-      location: "Newtown NSW",
-      status: "ASSIGNED",
-      dueDate: "in 3 days",
-      price: 120,
-      userAvatarUrl: "",
-    },
-    {
-      id: 3,
-      title: "Help move a couch",
-      location: "Marrickville NSW",
-      status: "OPEN",
-      dueDate: "today",
-      price: 45,
-      userAvatarUrl: "",
-    },
-    {
-      id: 4,
-      title: "Professional window cleaning",
-      location: "Surry Hills NSW",
-      status: "OPEN",
-      dueDate: "next week",
-      price: 250,
-      userAvatarUrl: "",
-    },
-  ];
-  
 
 
 export default function BrowseTasks(){
+  const [tasks, setTasks] = useState([]);
+  const [selectedTaskId, setSelectedTaskId] = useState(null);
+  const { loggedIn } = useContext(AuthContext);
 
-    return(
-        <div className="browse-tasks-container">
-            <div className="task-list-column">
-                {/*add search and filter components here later */}
-                <TaskList tasks={placeholderTasks} />
-            </div>
+  useEffect(() => {
+    if (!loggedIn) return;
 
-            {/* add map div here */}
+    const fetchTasks = async () => {
+      try {
+        const token = localStorage.getItem("accessToken");
+        const config = {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        };
+        const response = await axios.get("http://127.0.0.1:8000/api/tasks/", config);
+        setTasks(response.data);
+      } catch (error) {
+        console.error("Error fetching tasks:", error);
+      }
+    };
+
+    fetchTasks();
+  }, [loggedIn]);
+
+  const handleTaskSelect = (taskId) => {
+    setSelectedTaskId(taskId);
+  };
+
+  const handleTaskDeselect = () => {
+    setSelectedTaskId(null);
+  };
+
+  const handleBidSuccess = (newBid) => {
+    const updatedTasks = tasks.map(task => {
+      if (task.id === newBid.task) {
+        return { ...task, bids: [...task.bids, newBid] };
+      }
+      return task;
+    });
+    setTasks(updatedTasks);
+    setSelectedTaskId(newBid.task);
+  };
+
+  if (!loggedIn) {
+    return <p>Please log in to browse tasks.</p>;
+  }
+
+  return (
+    <div className="browse-tasks-container">
+
+      <div className="task-list-column">
+        {/* --- Add Search and Filter components here later --- */}
+        <div style={{padding: '10px', borderBottom: '1px solid #ccc'}}>
+            <p>Search and Filter Placeholder</p>
         </div>
+        <TaskList tasks={tasks} onTaskClick={handleTaskSelect} />
+      </div>
+      <div className="task-detail-column">
+        {selectedTaskId ? (
+          <TaskDetail
+            taskId={selectedTaskId}
+            onBidSuccess={handleBidSuccess}
+            onClose={handleTaskDeselect}
+          />
+        ) : (
+          <Map tasks={tasks} onTaskClick={handleTaskSelect} />
+        )}
+      </div>
+    </div>
+  );
 
-    );
 }

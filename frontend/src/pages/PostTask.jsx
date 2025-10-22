@@ -8,6 +8,7 @@ import DeadlineInput from "../components/DeadlineInput";
 import BudgetInput from "../components/BudgetInput";
 import AttachmentInput from "../components/AttachmentInput";
 import SubmitButton from "../components/SubmitButton";
+import LocationInput from "../components/LocationInput";
 import "../styles/TaskForm.css";
 
 const ERRORS = {
@@ -29,6 +30,7 @@ export default function TaskForm() {
   const [date, setDate] = useState("");
   const [files, setFiles] = useState([]);
   const [tags, setTags] = useState([]);
+  const [locationData, setLocationData] = useState(null);
   const [formData, setFormData] = useState({
     title: "",
     description: "",
@@ -139,6 +141,9 @@ export default function TaskForm() {
         budget: parseFloat(formData.budget),
         due_date: date || null,
         tags: formData.tag,
+        location: locationData ? locationData.location : null,
+        latitude: locationData ? locationData.latitude : null,
+        longitude: locationData ? locationData.longitude : null,
       };
 
       const taskRes = await axios.post("http://127.0.0.1:8000/api/tasks/create/", data, config);
@@ -203,6 +208,7 @@ export default function TaskForm() {
             <TagSelect formData={formData} setFormData={setFormData} error={errors.tag} />
             <DeadlineInput date={date} setDate={setDate} error={errors.date} />
             <BudgetInput formData={formData} handleChange={handleChange} error={errors.budget} />
+            <LocationInput onLocationVerified={setLocationData} error={errors.location} />
             <AttachmentInput files={files} setFiles={setFiles} error={errors.file} />
 
             <SubmitButton disabled={isLoading} />

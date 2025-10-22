@@ -19,6 +19,7 @@
   .task-card-left {
     display: flex;
     align-items: flex-start;
+    min-width: 0;
   }
   
   .avatar {
@@ -26,12 +27,23 @@
     height: 40px;
     border-radius: 50%;
     margin-right: 16px;
-    color: #000000;
-  }
+
+    background-color: #007bff; 
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: white;
+    font-size: 1.2rem;
+    font-weight: bold;
+    flex-shrink: 0;
+}
   
   .task-details {
     display: flex;
     flex-direction: column;
+    overflow: hidden;
   }
   
   .task-title {
@@ -39,12 +51,18 @@
     font-size: 1rem;
     margin: 0 0 4px 0;
     color: #333;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   
   .task-location {
     font-size: 0.9rem;
     color: #757575;
     margin: 0 0 8px 0;
+    white-space: nowrap; 
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   
   .task-status-container {
@@ -69,6 +87,16 @@
   .status-badge.assigned {
     background-color: #e3f2fd; /* Light Blue */
     color: #1565c0; /* Dark Blue */
+  }
+  
+  .status-badge.completed {
+    background-color: #f7c4c5; /* Light Red*/
+    color: #c0151d; /* Dark Red */
+  }
+
+  .status-badge.cancelled {
+    background-color: #494848; /* Grey*/
+    color: #000000; /* Black */
   }
   
   .due-date {
