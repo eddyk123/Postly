@@ -26,6 +26,7 @@ export const AuthProvider = ({ children }) => {
             config
           );
           setLoggedIn(true);
+          setUsername(response.data.username);
           setUser(response.data);
         } else {
           setLoggedIn(false);
