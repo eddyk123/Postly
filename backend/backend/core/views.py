@@ -167,6 +167,14 @@ class TaskListCreateAPIView(generics.ListCreateAPIView):
     def perform_create(self, serializer):
         serializer.save(poster=self.request.user)
 
+class MyTasksListView(generics.ListAPIView):
+    serializer_class = TaskSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        # Return only tasks posted by the logged-in user
+        user = self.request.user
+        return Task.objects.filter(poster=user)
 
 # ---------------- ATTACHMENTS ---------------- #
 class AttachmentUploadAPIView(GenericAPIView):
