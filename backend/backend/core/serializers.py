@@ -179,7 +179,9 @@ class TaskSerializer(serializers.ModelSerializer):
     poster = UserSerializer(read_only=True)
     bids = BidSerializer(many=True, read_only=True)
     contract = NestedContractSerializer(read_only=True)
-    tags = TagSerializer(many=True, read_only=True)
+    tags = serializers.PrimaryKeyRelatedField(
+        many=True, queryset=Tag.objects.all()
+    )
     attachments = AttachmentSerializer(many=True, read_only=True)
 
     class Meta:
