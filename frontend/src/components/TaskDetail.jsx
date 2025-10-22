@@ -6,7 +6,7 @@ import "../styles/TaskDetail.css";
 import BidForm from "./BidForm";
 import EditBidForm from "./EditBidForm";
 
-export default function TaskDetail({ taskId, onBidSuccess, onClose }) {
+export default function TaskDetail({ taskId, onBidSuccess, onClose, hideBackButton }) {
   const [task, setTask] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -115,9 +115,11 @@ export default function TaskDetail({ taskId, onBidSuccess, onClose }) {
 
   return (
     <div className="task-detail-view">
-      <button onClick={onClose} className="back-button">
-        &larr; Back to Map
-      </button>
+      {!hideBackButton && (
+        <button onClick={onClose} className="back-button">
+          &larr; Back to Map
+        </button>
+      )}
       <div className="task-header">
         <h2>{task.title}</h2>
         <p className="task-budget">Budget: ${task.budget}</p>

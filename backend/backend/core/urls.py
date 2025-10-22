@@ -14,6 +14,7 @@ urlpatterns = [
     path("tasks/", TaskListAPIView.as_view(), name="task-list"),
     path("tasks/create/", TaskListCreateAPIView.as_view(), name="task-create"),
     path("tasks/<int:id>/", TaskDetailAPIView.as_view(), name="task-detail"),
+    path("my-tasks/", MyTasksListView.as_view(), name="my-tasks"),
     path("attachments/upload/", AttachmentUploadAPIView.as_view(), name="attachment-upload"),
     path("tags/", TagListAPIView.as_view(), name="tag-list"),
     path("tasks/<int:task_pk>/bids/", BidCreateAPIView.as_view(), name="bid-create"),
