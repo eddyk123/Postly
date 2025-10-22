@@ -1,6 +1,20 @@
+.browse-tasks-page {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - var(--navbar-height, 64px));
+}
+
+.search-bar-section {
+  flex-shrink: 0;
+  background: white;
+  border-bottom: 1px solid #e0e0e0;
+  z-index: 10;
+}
+
 .browse-tasks-container {
   display: flex;
-  height: calc(100vh - var(--navbar-height, 64px));
+  flex: 1;
+  overflow: hidden;
 }
 
 .task-list-column {
@@ -15,4 +29,11 @@
   flex-grow: 1;
   overflow-y: auto;
   position: relative;
+}
+
+.no-results-message {
+  color: #cc0000;
+  font-weight: 500;
+  margin: 10px 0;
+  text-align: center;
 }
