@@ -32,7 +32,7 @@ export default function TaskForm() {
   const [formData, setFormData] = useState({
     title: "",
     description: "",
-    tag: "",
+    tag: [],
     budget: "",
   });
 
@@ -59,7 +59,7 @@ export default function TaskForm() {
         if (isNaN(parseFloat(value)) || parseFloat(value) <= 0) return ERRORS.budget;
         break;
       case "tag":
-        if (!value) return ERRORS.tag;
+        if (!value || value.length === 0) return ERRORS.tag;
         break;
       case "date":
         if (value) {
@@ -103,8 +103,16 @@ export default function TaskForm() {
   };
 
   const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+    const { name, options, multiple, value } = e.target;
+
+    if (multiple) {
+      const selectedValues = Array.from(options)
+        .filter((option) => option.selected)
+        .map((option) => parseInt(option.value));
+      setFormData((prev) => ({ ...prev, [name]: selectedValues }));
+    } else {
+      setFormData((prev) => ({ ...prev, [name]: value }));
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -130,7 +138,7 @@ export default function TaskForm() {
         description: formData.description,
         budget: parseFloat(formData.budget),
         due_date: date || null,
-        tags: [parseInt(formData.tag)],
+        tags: formData.tag,
       };
 
       const taskRes = await axios.post("http://127.0.0.1:8000/api/tasks/create/", data, config);
@@ -192,7 +200,7 @@ export default function TaskForm() {
           <form className="taskform" onSubmit={handleSubmit}>
             <TitleInput formData={formData} handleChange={handleChange} error={errors.title} />
             <DescriptionInput formData={formData} handleChange={handleChange} error={errors.description} />
-            <TagSelect formData={formData} handleChange={handleChange} tags={tags} error={errors.tag} />
+            <TagSelect formData={formData} setFormData={setFormData} error={errors.tag} />
             <DeadlineInput date={date} setDate={setDate} error={errors.date} />
             <BudgetInput formData={formData} handleChange={handleChange} error={errors.budget} />
             <AttachmentInput files={files} setFiles={setFiles} error={errors.file} />

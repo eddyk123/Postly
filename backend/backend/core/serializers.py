@@ -54,7 +54,9 @@ class AttachmentSerializer(serializers.ModelSerializer):
         fields = ["id", "task", "file"]
 
 class TaskSerializer(serializers.ModelSerializer):
-    tags = TagSerializer(many=True, read_only=True)
+    tags = serializers.PrimaryKeyRelatedField(
+        many=True, queryset=Tag.objects.all()
+    )
     attachments = AttachmentSerializer(many=True, read_only=True)
 
     class Meta:
