@@ -27,14 +27,14 @@
 .home-title {
   font-size: 3.5rem;
   font-weight: 700;
-  color: var(--theme-secondary); 
+  color: var(--theme-primary); 
   margin-bottom: 1rem;
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5); 
 }
 
 .home-subtitle {
   font-size: 1.25rem;
-  color: #f0f0f0; 
+  color: var(--theme-accent); 
   margin-bottom: 2.5rem;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
 }
@@ -67,8 +67,8 @@
 
 .home-btn.secondary {
   background-color: transparent;
-  color: var(--theme-secondary);
-  border-color: var(--theme-secondary);
+  color: var(--theme-primary);
+  border-color: var(--theme-primary);
 }
 
 .home-btn.secondary:hover {
