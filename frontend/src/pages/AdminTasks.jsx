@@ -31,14 +31,6 @@ export default function AdminTasks() {
 
   useEffect(() => { load(); }, []);
 
-  const approve = async (id) => {
-    await axios.post(
-      `http://127.0.0.1:8000/api/admin/tasks/${id}/approve/`,
-      {},
-      authConfig()
-    );
-    load();
-  };
   const remove = async (id) => {
     if (!confirm("Delete this task?")) return;
     await axios.delete(
@@ -71,7 +63,6 @@ export default function AdminTasks() {
             <div>{j.budget ?? "-"}</div>
             <div>{(j.is_approved ? "Approved" : (j.status || "Pending"))}</div>
             <div className="row">
-              <button className="btn" onClick={()=>approve(j.id)}>Approve</button>
               <button className="btn danger" onClick={()=>remove(j.id)}>Remove</button>
             </div>
           </div>

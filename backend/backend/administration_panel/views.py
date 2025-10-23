@@ -213,7 +213,6 @@ class AdminTaskViewSet(mixins.ListModelMixin,
                       viewsets.GenericViewSet):
     permission_classes = [IsAdminUser]
     serializer_class = AdminTaskSerializer
-
     def _task_model(self):
         return apps.get_model('core', 'Task')
 
@@ -252,11 +251,6 @@ class AdminTaskViewSet(mixins.ListModelMixin,
         changed = False
         if hasattr(task, 'is_approved'):
             task.is_approved = True; changed = True
-        if hasattr(task, 'status'):
-            try:
-                task.status = 'approved'; changed = True
-            except Exception:
-                pass
         if changed:
             task.save()
             return Response({'status': 'approved'})
