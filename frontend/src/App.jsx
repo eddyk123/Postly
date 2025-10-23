@@ -12,6 +12,14 @@ import EditProfile from './pages/EditProfile';
 import Settings from './pages/Setttings';
 import MyContracts from './pages/MyContracts';
 import ContractDetail from './pages/ContractDetail';
+import ReviewsBrowse from "./pages/ReviewsBrowse";
+import ReviewsUser from "./pages/ReviewsUser";
+import ReviewAdd from "./pages/ReviewAdd";
+import AdminShell from "./pages/AdminShell";
+import AdministrationPanel from "./pages/AdministrationPanel";
+import AdminTasks from "./pages/AdminTasks";
+import AdminReviews from "./pages/AdminReviews";
+import AdminUsers from "./pages/AdminUsers";
 
 function App() {
 
@@ -32,6 +40,16 @@ function App() {
        <Route path="settings" element={<Settings />}/>
        <Route path="contracts" element={<MyContracts />} />
        <Route path="contracts/:id" element={<ContractDetail />} />
+       <Route path="reviews" element={<ReviewsBrowse />} />
+       <Route path="reviews/user/:username" element={<ReviewsUser />} />
+       <Route path="reviews/add" element={<ReviewAdd />} />
+
+       <Route path="admin" element={<AdminShell />}>
+          <Route path="panel" element={<AdministrationPanel />} />
+          <Route path="tasks" element={<AdminTasks />} />
+          <Route path="reviews" element={<AdminReviews />} />
+          <Route path="users" element={<AdminUsers />} />
+       </Route>
      </Route>
    </Routes>
    </BrowserRouter> 

@@ -1,6 +1,5 @@
 from django.shortcuts import render
-from rest_framework import generics
-from rest_framework.generics import GenericAPIView, RetrieveAPIView, ListAPIView
+from rest_framework.generics import *
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from .serializers import *
 from rest_framework_simplejwt.tokens import RefreshToken
@@ -12,7 +11,7 @@ from rest_framework.exceptions import ValidationError
 from .permissions import IsBidOwner, IsContractParty
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
-from rest_framework.exceptions import PermissionDenied, ValidationError
+from rest_framework.exceptions import PermissionDenied, ValidationError, AuthenticationFailed
 import requests
 
 from .throttles import LoginThrottle
@@ -54,8 +53,13 @@ class UserLoginAPIView(GenericAPIView):
         except CustomUser.DoesNotExist:
             user = None  # allow serializer to handle invalid login
 
-        serializer = self.get_serializer(data= request.data)
-        serializer.is_valid(raise_exception=True)
+        try:
+            serializer = self.get_serializer(data=request.data)
+            serializer.is_valid(raise_exception=True)
+        except ValidationError:
+            # convert 400 -> 401 for failed login (apparently better error code for this issue)
+            raise AuthenticationFailed("Invalid email or password")
+
         user = serializer.validated_data
 
         #checks if the max failed attemps are reached
@@ -133,21 +137,20 @@ class TagListAPIView(ListAPIView):
     permission_classes = [AllowAny]
 
 
-# ---------------- TASKS ---------------- #
-class TaskCreateAPIView(GenericAPIView):
-    serializer_class = TaskSerializer
-    permission_classes = [IsAuthenticated]
+# # ---------------- TASKS ---------------- #
+# class TaskCreateAPIView(GenericAPIView):
+#     serializer_class = TaskSerializer
+#     permission_classes = [IsAuthenticated]
 
-    def post(self, request, *args, **kwargs):
-        serializer = self.get_serializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        task = serializer.save()
-        task = serializer.save(poster=request.user)
-        return Response(serializer.data, status=status.HTTP_201_CREATED)
+#     def post(self, request, *args, **kwargs):
+#         serializer = self.get_serializer(data=request.data)
+#         serializer.is_valid(raise_exception=True)
+#         task = serializer.save(poster=request.user)
+#         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
 
 class TaskListAPIView(ListAPIView):
-    queryset = Task.objects.all()
+    queryset = Task.objects.filter(status='OPEN')
     serializer_class = TaskSerializer
     permission_classes = [AllowAny]
 
@@ -158,7 +161,24 @@ class TaskDetailAPIView(RetrieveAPIView):
     permission_classes = [AllowAny]
     lookup_field = "id"
 
-class TaskListCreateAPIView(generics.ListCreateAPIView):
+class TaskOwnerDetailAPIView(RetrieveUpdateDestroyAPIView):
+    queryset = Task.objects.all()
+    serializer_class = TaskSerializer
+    permission_classes = [IsAuthenticated]
+    lookup_field = "id"
+
+    def perform_update(self, serializer):
+        task = self.get_object()
+        if task.poster != self.request.user:
+            raise PermissionDenied("You can only edit your own tasks.")
+        serializer.save()
+
+    def perform_destroy(self, instance):
+        if instance.poster != self.request.user:
+            raise PermissionDenied("You can only delete your own tasks.")
+        instance.delete()
+
+class TaskListCreateAPIView(ListCreateAPIView):
     # This view lists all the tasks and can also create a new task
     queryset = Task.objects.filter(status='OPEN') 
     serializer_class = TaskSerializer
@@ -167,6 +187,14 @@ class TaskListCreateAPIView(generics.ListCreateAPIView):
     def perform_create(self, serializer):
         serializer.save(poster=self.request.user)
 
+class MyTasksListView(ListAPIView):
+    serializer_class = TaskSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        # Return only tasks posted by the logged-in user
+        user = self.request.user
+        return Task.objects.filter(poster=user)
 
 # ---------------- ATTACHMENTS ---------------- #
 class AttachmentUploadAPIView(GenericAPIView):
@@ -179,7 +207,27 @@ class AttachmentUploadAPIView(GenericAPIView):
         attachment = serializer.save()
         return Response(serializer.data, status=status.HTTP_201_CREATED)
     
-class BidCreateAPIView(generics.CreateAPIView):
+class AttachmentDeleteView(APIView):
+    permission_classes = [IsAuthenticated]  # ensure user is logged in
+
+    def delete(self, request, pk, format=None):
+        """
+        Delete a specific attachment by ID.
+        Only allow deletion if the attachment belongs to a task owned by the current user.
+        """
+        try:
+            attachment = Attachment.objects.get(pk=pk)
+        except Attachment.DoesNotExist:
+            return Response({"detail": "Attachment not found."}, status=status.HTTP_404_NOT_FOUND)
+
+        # Optional: restrict deletion to the task poster
+        if attachment.task.poster != request.user:
+            return Response({"detail": "Not allowed to delete this attachment."}, status=status.HTTP_403_FORBIDDEN)
+
+        attachment.delete()
+        return Response({"detail": "Attachment deleted successfully."}, status=status.HTTP_204_NO_CONTENT)
+    
+class BidCreateAPIView(CreateAPIView):
     # view for creation a new bid on a task.
     serializer_class = BidSerializer
     permission_classes = [IsAuthenticated]
@@ -198,7 +246,7 @@ class BidCreateAPIView(generics.CreateAPIView):
 
         serializer.save(freelancer=self.request.user, task=task)
 
-class BidDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
+class BidDetailAPIView(RetrieveUpdateDestroyAPIView):
     # this view is mainly to retrieve, update, or delete a single bid by its ID.
     queryset = Bid.objects.all()
     serializer_class = BidSerializer
@@ -217,7 +265,7 @@ class BidDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
         return super().destroy(request, *args, **kwargs)
 
 
-class AcceptBidAPIView(generics.CreateAPIView):
+class AcceptBidAPIView(CreateAPIView):
     serializer_class = ServiceContractSerializer
     permission_classes = [IsAuthenticated]
 
@@ -257,7 +305,7 @@ class AcceptBidAPIView(generics.CreateAPIView):
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
 
-class ContractListAPIView(generics.ListAPIView):
+class ContractListAPIView(ListAPIView):
     #lists all contracts for the user where they are either the poster or freelancer
 
     serializer_class = ServiceContractSerializer
@@ -267,14 +315,14 @@ class ContractListAPIView(generics.ListAPIView):
         user = self.request.user
         return ServiceContract.objects.filter(Q(poster=user) | Q(freelancer=user))
 
-class ContractDetailAPIView(generics.RetrieveAPIView):
+class ContractDetailAPIView(RetrieveAPIView):
     #gets details for one contract with the permssions restricted to only the parties of the contract
     queryset = ServiceContract.objects.all()
     serializer_class = ServiceContractSerializer
     permission_classes = [IsAuthenticated, IsContractParty]
 
 
-class ModificationRequestCreateAPIView(generics.CreateAPIView):
+class ModificationRequestCreateAPIView(CreateAPIView):
     #allows either poster or freelancer to request modification or cancellation
 
     serializer_class = ModificationRequestSerializer
@@ -294,7 +342,7 @@ class ModificationRequestCreateAPIView(generics.CreateAPIView):
         serializer.save(contract=contract, requested_by=self.request.user)
 
 
-class ModificationRequestUpdateAPIView(generics.UpdateAPIView):
+class ModificationRequestUpdateAPIView(UpdateAPIView):
     #allows a memeber of contract to approbe or deny request
 
     queryset = ModificationRequest.objects.all()

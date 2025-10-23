@@ -1,0 +1,13 @@
+/* Container for the whole page */
+.my-tasks-container {
+  display: flex;
+  height: calc(100vh - var(--navbar-height, 64px));
+}
+
+/* Task list header */
+.task-list-column h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  color: #333;
+  padding: 10px 15px;
+}

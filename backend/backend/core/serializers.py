@@ -117,7 +117,7 @@ class AttachmentSerializer(serializers.ModelSerializer):
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = CustomUser
-        fields = ('id', 'username', 'first_name', 'last_name')
+        fields = ('id', 'username', 'first_name', 'last_name', 'profile_photo')
 
 class BidSerializer(serializers.ModelSerializer):
 

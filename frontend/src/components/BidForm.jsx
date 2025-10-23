@@ -73,7 +73,7 @@ export default function BidForm({ taskId, onBidSuccess }) {
           required
         ></textarea>
       </div>
-      {error && <p className="error-message">{error}</p>}
+      {error && <p className="bid-form__error">{error}</p>}
       <button type="submit" className="submit-bid-btn">Submit Bid</button>
     </form>
   );

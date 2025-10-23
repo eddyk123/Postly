@@ -1,9 +1,9 @@
 import React from "react";
 
-function SubmitButton() {
+function SubmitButton({ submitMessage = "Submit Task" }) {
   return (
     <button type="submit" className="submit-btn">
-      Submit Task
+      {submitMessage}
     </button>
   );
 }

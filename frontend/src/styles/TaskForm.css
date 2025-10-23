@@ -1,25 +1,57 @@
-.taskform-container {
+.post-task-page-container {
+  position: relative;
+  width: 100%;
+  min-height: calc(100vh - var(--navbar-height, 64px));
+  overflow: hidden;
   display: flex;
-  justify-content: center;  
+  justify-content: center;
   align-items: center;
-  min-height: 100vh;
-  background-color: #f0f2f5;
-  font-family: Arial, sans-serif;
-  padding: 100px 20px 20px 20px; /* top padding = navbar height + extra */
-  box-sizing: border-box;
 }
 
+.post-task-background {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+.post-task-content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  pointer-events: none;
+}
+
+.taskform-container {
+  background-color: transparent;
+  padding: 0;
+  min-height: 0;
+}
 
 .taskform-card {
-  background-color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.9);
   padding: 40px;
   border-radius: 8px;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
   width: 100%;
   max-width: 500px;
   text-align: center;
+  pointer-events: auto;
 }
 
+.login-prompt {
+  background-color: rgba(255, 255, 255, 0.9);
+  padding: 40px;
+  border-radius: 8px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  text-align: center;
+  pointer-events: auto;
+}
 
 .taskform-card h2 {
   color: #333;
@@ -47,6 +79,7 @@
   border-radius: 4px;
   box-sizing: border-box;
   font-size: 16px;
+  font-family: Arial, sans-serif;
   transition: border-color 0.3s;
 }
 
@@ -95,7 +128,7 @@ button:disabled,
   top: 100px;
 }
 
-.error-message {
+.taskform-card .error-message {
   position: absolute;
   color: #dc3545;
   background-color: #f8d7da;
@@ -165,4 +198,87 @@ button:disabled,
 .file-name {
   font-size: 12px;
   color: #555;
+}
+
+.delete-btn {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  background: red;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+  font-weight: bold;
+  line-height: 18px;
+  padding: 0;
+}
+
+.tag-select-container {
+  width: 100%;
+  margin-bottom: 20px;
+  position: relative;
+  font-family: inherit;
+}
+
+.tag-select-container label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: bold;
+  color: #555;
+  text-align: left;
+}
+
+.tag-select-input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  box-sizing: border-box;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: border-color 0.3s;
+  background-color: #f0f0f0;
+  color: #333;
+}
+
+.tag-select-input:focus {
+  outline: none;
+  border-color: #007bff;
+}
+
+.tag-select-dropdown {
+  position: absolute;
+  width: 100%;
+  max-height: 150px;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  background: #fff;
+  z-index: 100;
+  margin-top: 2px;
+  box-sizing: border-box;
+  color: #333;
+}
+
+.tag-option {
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.tag-option:hover {
+  background-color: #f1f1f1;
+}
+
+.tag-option input[type="checkbox"] {
+  margin-right: 8px;
+  cursor: pointer;
 }

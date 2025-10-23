@@ -4,6 +4,7 @@ import "../styles/Navbar.css";
 import { AuthContext } from "./AuthContext";
 import axios from "axios";
 
+
 export default function Navbar() {
   const { loggedIn, username, logout, isLoading } = useContext(AuthContext);
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
@@ -70,6 +71,12 @@ export default function Navbar() {
           </li>
           <li>
             <NavLink to="/contracts">My Contracts</NavLink>
+          </li>
+          <li>
+            <NavLink to="/reviews">Reviews</NavLink>
+          </li>
+          <li>
+            <NavLink to="/admin">Admin</NavLink>
           </li>
         </ul>
 
