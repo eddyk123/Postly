@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import axios from "axios";
 import "../styles/TaskForm.css";
 
-export default function TagSelect({ formData, setFormData, error }) {
+function TagSelect({ formData, setFormData, error }) {
   const [tags, setTags] = useState([]);
   const [open, setOpen] = useState(false);
   const dropdownRef = useRef();
@@ -27,15 +27,9 @@ export default function TagSelect({ formData, setFormData, error }) {
 
   const toggleTag = (id) => {
     if (formData.tag.includes(id)) {
-      setFormData({
-        ...formData,
-        tag: formData.tag.filter((t) => t !== id),
-      });
+      setFormData({ ...formData, tag: formData.tag.filter((t) => t !== id) });
     } else {
-      setFormData({
-        ...formData,
-        tag: [...formData.tag, id],
-      });
+      setFormData({ ...formData, tag: [...formData.tag, id] });
     }
   };
 
@@ -45,9 +39,9 @@ export default function TagSelect({ formData, setFormData, error }) {
       <div className="tag-select-input" onClick={() => setOpen(!open)}>
         {formData.tag.length === 0
           ? "Select tags"
-          : tags
-              .filter((t) => formData.tag.includes(t.id))
-              .map((t) => t.name)
+          : formData.tag
+              .map((id) => tags.find((t) => t.id === id)?.name)
+              .filter(Boolean)
               .join(", ")}
         <span className="arrow">{open ? "▲" : "▼"}</span>
       </div>
@@ -66,8 +60,9 @@ export default function TagSelect({ formData, setFormData, error }) {
           ))}
         </div>
       )}
-
       {error && <span className="field-error">{error}</span>}
     </div>
   );
 }
+
+export default TagSelect;
