@@ -1,13 +1,26 @@
-import React, { useContext } from "react";
+import React, { useContext, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { AuthContext } from "./AuthContext";
 
 export default function Settings() {
   const navigate = useNavigate();
-  const { setLoggedIn, setUsername } = useContext(AuthContext);
+  const { isLoading, loggedIn, setLoggedIn, setUsername } = useContext(AuthContext);
+
+  useEffect(() => {
+    if (isLoading) return;
+    if (!loggedIn) {
+      navigate("/");
+      return;
+    }
+  }, ([loggedIn, isLoading, navigate]))
 
   const handleDelete = async () => {
+    if (!loggedIn) {
+      alert("You must be logged in to delete your account.");
+      navigate("/login");
+      return;
+      }
     if (!window.confirm("⚠️ Are you sure you want to delete your account? This action cannot be undone.")) {
       return;
     }
