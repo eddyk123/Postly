@@ -1,5 +1,9 @@
 node_modules
+node_modules/
 /venv
+.venv/
+venv/
 .env*
-.DS_Store
+db.sqlite3
 __pycache__/
+.DS_Store
