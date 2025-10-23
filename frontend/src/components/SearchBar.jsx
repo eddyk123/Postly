@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import "../styles/SearchBar.css";
 
 export default function SearchBar({ onSearch, onClear }) {
@@ -10,6 +10,8 @@ export default function SearchBar({ onSearch, onClear }) {
     sortBy: "newest"
   });
 
+  const [errorMessage, setErrorMessage] = useState("");
+
   const sortOptions = [
     { value: "newest", label: "Newest First" },
     { value: "oldest", label: "Oldest First" },
@@ -18,7 +20,26 @@ export default function SearchBar({ onSearch, onClear }) {
     { value: "due_date", label: "Due Date" }
   ];
 
+  useEffect(() => {
+    if (!errorMessage) return;
+    const t = setTimeout(() => setErrorMessage(""), 2000);
+    return () => clearTimeout(t);
+    }, [errorMessage]);
+
   const handleInputChange = (field, value) => {
+    // Input validation for negatives
+    if (field === "minBudget" || field === "maxBudget") {
+      const numValue = Number(value);
+      if (value !== "" && numValue < 0) {
+        value = "0";
+      }
+    }
+
+
+    if (field === "minBudget" || field === "maxBudget") {
+      setErrorMessage("");
+    }
+
     setSearchParams(prev => ({
       ...prev,
       [field]: value
@@ -27,18 +48,30 @@ export default function SearchBar({ onSearch, onClear }) {
 
   const handleSearch = (e) => {
     e.preventDefault();
+
+    const min = Number(searchParams.minBudget);
+    const max = Number(searchParams.maxBudget);
+
+    if (searchParams.minBudget && searchParams.maxBudget && min > max) {
+      setErrorMessage(
+        `The minimum budget ($${min.toLocaleString()}) cannot be greater than the maximum budget ($${max.toLocaleString()}). Please correct the range.`
+      );
+      return;
+    }
+
+    setErrorMessage("");
     onSearch(searchParams);
   };
 
   const handleClear = () => {
-    const clearedParams = {
+    setSearchParams({
       keyword: "",
       minBudget: "",
       maxBudget: "",
       location: "",
       sortBy: "newest"
-    };
-    setSearchParams(clearedParams);
+    });
+    setErrorMessage("");
     onClear();
   };
 
@@ -46,7 +79,6 @@ export default function SearchBar({ onSearch, onClear }) {
     <div className="search-bar-container">
       <form onSubmit={handleSearch} className="search-form">
         <div className="search-row">
-          {/* Keyword Search */}
           <div className="search-field">
             <label htmlFor="keyword">Search Keywords</label>
             <input
@@ -58,9 +90,6 @@ export default function SearchBar({ onSearch, onClear }) {
             />
           </div>
 
-          {/* Tag Filter removed */}
-
-          {/* Budget Range */}
           <div className="search-field budget-range">
             <label>Budget Range</label>
             <div className="budget-inputs">
@@ -80,7 +109,6 @@ export default function SearchBar({ onSearch, onClear }) {
             </div>
           </div>
 
-          {/* Location Filter */}
           <div className="search-field">
             <label htmlFor="location">Location</label>
             <input
@@ -92,7 +120,6 @@ export default function SearchBar({ onSearch, onClear }) {
             />
           </div>
 
-          {/* Sort Options */}
           <div className="search-field">
             <label htmlFor="sortBy">Sort By</label>
             <select
@@ -108,7 +135,6 @@ export default function SearchBar({ onSearch, onClear }) {
             </select>
           </div>
 
-          {/* Action Buttons */}
           <div className="search-actions">
             <button type="submit" className="search-btn">
               Search
@@ -119,6 +145,13 @@ export default function SearchBar({ onSearch, onClear }) {
           </div>
         </div>
       </form>
+
+     
+      {errorMessage && (
+        <div className="error-message" style={{ color: "red", marginTop: "10px" }}>
+          {errorMessage}
+        </div>
+      )}
     </div>
   );
 }
