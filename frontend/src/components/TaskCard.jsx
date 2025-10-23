@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import "../styles/TaskCard.css";
 
 const truncateAddress = (address) => {
@@ -11,6 +11,8 @@ const truncateAddress = (address) => {
 };
 
 export default function TaskCard({ task, onTaskClick }) {
+  const [imageError, setImageError] = useState(false);
+
   const getStatusClass = (status) => {
     return status.toLowerCase(); // convert them to lower case for css files
   };
@@ -20,7 +22,16 @@ export default function TaskCard({ task, onTaskClick }) {
   return (
     <div className="task-card" onClick={() => onTaskClick(task.id)} >
       <div className="task-card-left">
-        <div className="avatar">{avatarLetter}</div>
+        {task.poster && task.poster.profile_photo && !imageError ? (
+          <img 
+            src={task.poster.profile_photo}
+            alt={task.poster.username} 
+            className="avatar-image" 
+            onError={() => setImageError(true)}
+          />
+        ) : (
+          <div className="avatar">{avatarLetter}</div>
+        )}
         <div className="task-details">
           <p className="task-title">{task.title}</p>
           <p className="task-location">{truncateAddress(task.location)}</p>

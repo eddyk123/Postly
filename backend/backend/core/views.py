@@ -150,7 +150,7 @@ class TagListAPIView(ListAPIView):
 
 
 class TaskListAPIView(ListAPIView):
-    queryset = Task.objects.all()
+    queryset = Task.objects.filter(status='OPEN')
     serializer_class = TaskSerializer
     permission_classes = [AllowAny]
 

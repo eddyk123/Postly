@@ -1,38 +1,66 @@
-.active{
-    background-color: #1d4ed8;
-    color: white;
-    font-weight: bold;          /* make text bold */
-    padding: 0.75rem 1.3rem;    /* bigger clickable area */
-    border-radius: 0.75rem;     /* rounded corners */
-    font-size: 1.1rem;          /* slightly bigger text */
-    /*box-shadow: 0 4px 6px rgba(0,0,0,0.2); /* optional 3D effect */
-    transition: all 0.3s ease;  /* smooth hover/active effect */
-    }
-
-
-    
-nav {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background-color: white;
-    color: #111827;
-    position: fixed;
-    top: 0;
-    width: 100%;
-    z-index: 1000;   /* make sure it stays above content */
+.active {
+  background-color: var(--theme-secondary); 
+  color: var(--theme-primary) !important; /* Dark green text, !important to override other link styles */
+  font-weight: bold;
+  padding: 0.8rem 1.5rem;
+  border-radius: 8px;
+  font-size: 1.2rem;
+  transition: all 0.3s ease;
 }
 
-nav ul{
-    display:flex;
-    list-style-type: none;
-    gap: 1rem;
-    padding: 0.5rem 2rem;
+nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: var(--theme-primary); 
+  color: var(--theme-secondary); 
+  position: fixed; 
+  top: 0;
+  width: 100%;
+  z-index: 1000;
+  border-bottom: 2px solid var(--theme-secondary); 
+}
+
+
+nav a {
+  display: inline-block;
+  color: var(--theme-secondary); 
+  text-decoration: none;
+  padding: 0.8rem 1.5rem;
+  border-radius: 8px;
+}
+
+nav a:hover {
+  background-color: var(--theme-accent);
+  color: var(--theme-primary); 
+}
+
+
+nav button, .login-button {
+  background-color: var(--theme-secondary) !important; 
+  color: var(--theme-primary) !important; 
+  border: none;
+  border-radius: 8px;
+  padding: 0.8rem 1.5rem;
+  cursor: pointer;
+}
+
+nav button:hover, .login-button:hover {
+  background-color: #f0f0f0 !important; 
+}
+
+nav ul {
+  display: flex;
+  align-items: center; 
+  list-style-type: none;
+  gap: 1rem;
+  padding: 0.8rem 3rem;
+  margin: 0; 
 }
 
 .profile-dropdown {
     position: absolute;
-    top: 100%; /* directly below the button */
+    top: 100%;
     right: 0;
     background: white;
     border: 1px solid #ddd;
@@ -43,7 +71,7 @@ nav ul{
     z-index: 2000;
     overflow: hidden; 
   }
-  
+
   .profile-dropdown a,
   .profile-dropdown button {
     display: block;
@@ -55,7 +83,7 @@ nav ul{
     cursor: pointer;
     color: #333;
   }
-  
+
   .profile-dropdown a:hover,
   .profile-dropdown button:hover {
     background-color: #f0f0f0;
