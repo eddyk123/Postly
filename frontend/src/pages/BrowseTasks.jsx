@@ -16,17 +16,20 @@ export default function BrowseTasks(){
   const [noResultsMessage, setNoResultsMessage] = useState("")
 
   useEffect(() => {
-    if (!loggedIn) return;
 
     const fetchTasks = async () => {
       try {
         const token = localStorage.getItem("accessToken");
-        const config = {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        };
-        const response = await axios.get("http://127.0.0.1:8000/api/tasks/", config);
+        const headers = {};
+        if (token){
+          headers.Authorization = `Bearer ${token}`;
+        }
+        // const config = {
+        //   headers: {
+        //     Authorization: `Bearer ${token}`,
+        //   },
+        // };
+        const response = await axios.get("http://127.0.0.1:8000/api/tasks/", {headers});
         setTasks(response.data);
         setFilteredTasks(response.data);
       } catch (error) {
@@ -35,7 +38,7 @@ export default function BrowseTasks(){
     };
 
     fetchTasks();
-  }, [loggedIn]);
+  },[]);
 
   const handleTaskSelect = (taskId) => {
     setSelectedTaskId(taskId);
@@ -131,9 +134,6 @@ export default function BrowseTasks(){
     
   };
 
-  if (!loggedIn) {
-    return <p>Please log in to browse tasks.</p>;
-  }
 
   return (
     <div className="browse-tasks-page">

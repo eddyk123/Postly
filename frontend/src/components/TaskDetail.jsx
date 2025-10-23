@@ -12,15 +12,20 @@ export default function TaskDetail({ taskId, onBidSuccess, onClose, hideBackButt
   const [error, setError] = useState("");
   const { user } = useContext(AuthContext);
   const [editingBidId, setEditingBidId] = useState(null);
-  console.log(user);
+
+
   useEffect(() => {
     const fetchTask = async () => {
       setLoading(true);
       try {
         const token = localStorage.getItem("accessToken");
+        const headers = {};
+        if (token){
+          headers.Authorization = `Bearer ${token}`;
+        }
         const response = await axios.get(
           `http://127.0.0.1:8000/api/tasks/${taskId}/`,
-          { headers: { Authorization: `Bearer ${token}` } }
+          { headers }
         );
         setTask(response.data);
         setError("");
@@ -170,11 +175,11 @@ export default function TaskDetail({ taskId, onBidSuccess, onClose, hideBackButt
             ))}
           </ul>
         ) : (
-          <p>No bids yet. Be the first to make an offer!</p>
+          <p>No bids have been placed on this task yet.</p>
         )}
       </div>
 
-      {!isTaskOwner && task.status === 'OPEN' && (
+      {user && !isTaskOwner && task.status === 'OPEN' && (
         <BidForm taskId={task.id} onBidSuccess={handleNewBid} />
       )}
 
