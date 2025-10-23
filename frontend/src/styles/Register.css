@@ -90,7 +90,7 @@
     text-align: center;
   }
   
-  .error-message {
+  .register-container .error-message {
     position: absolute;
     color: #dc3545;
     background-color: #f8d7da;

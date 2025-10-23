@@ -12,6 +12,8 @@ export default function TaskDetail({ taskId, onBidSuccess, onClose, hideBackButt
   const [error, setError] = useState("");
   const { user } = useContext(AuthContext);
   const [editingBidId, setEditingBidId] = useState(null);
+  const [editBidError, setEditBidError] = useState("");
+  const [imageError, setImageError] = useState(false);
 
 
   useEffect(() => {
@@ -38,6 +40,7 @@ export default function TaskDetail({ taskId, onBidSuccess, onClose, hideBackButt
     };
 
     if (taskId) {
+      setImageError(false); 
       fetchTask();
     }
   }, [taskId]);
@@ -81,9 +84,11 @@ export default function TaskDetail({ taskId, onBidSuccess, onClose, hideBackButt
         ...prevTask,
         bids: prevTask.bids.map(b => b.id === bidId ? response.data : b)
       }));
-      setEditingBidId(null); 
+      setEditingBidId(null);
+      setEditBidError("");
     } catch (err) {
-      alert("Failed to update bid. Please check your input or the task status.");
+      const errorMessage = err.response?.data?.detail || "Failed to update bid. Please check your input or the task status.";
+      setEditBidError(errorMessage);
       console.error("Error updating bid:", err.response?.data || err);
     }
   };
@@ -112,32 +117,97 @@ export default function TaskDetail({ taskId, onBidSuccess, onClose, hideBackButt
   };
 
 
-  if (loading) return <p>Loading...</p>;
-  if (error) return <p>{error}</p>;
+  if (loading) return (
+    <div className="task-detail-message-container">
+      <p>Loading...</p>
+    </div>
+  );
+  if (error) return (
+    <div className="task-detail-message-container">
+      <p>{error}</p>
+    </div>
+  );
   if (!task) return null;
 
   const isTaskOwner = user?.id === task.poster.id;
 
+
+
   return (
     <div className="task-detail-view">
-      {!hideBackButton && (
-        <button onClick={onClose} className="back-button">
-          &larr; Back to Map
-        </button>
-      )}
       <div className="task-header">
-        <h2>{task.title}</h2>
-        <p className="task-budget">Budget: ${task.budget}</p>
+        <div className="task-header-main">
+          <h2>{task.title}</h2>
+          <p className="task-budget">Budget: ${task.budget}</p>
+        </div>
+        <div className="task-header-aside">
+          {!hideBackButton && (
+            <button onClick={onClose} className="back-button">
+              &larr; Back to Map
+            </button>
+          )}
+          <div className="poster-info">
+            {task.poster && task.poster.profile_photo && !imageError ? (
+              <img 
+                src={task.poster.profile_photo} 
+                alt={task.poster.username} 
+                className="poster-avatar" 
+                onError={() => setImageError(true)}
+              />
+            ) : (
+              <div className="poster-avatar-letter">{task.poster?.username.charAt(0).toUpperCase() || "?"}</div>
+            )}
+            <p className="task-poster">Posted by: {task.poster.username}</p>
+          </div>
+        </div>
       </div>
+
       <div className="task-body">
-        <p>{task.description}</p>
-        <p><strong>Location:</strong> {task.location || 'Not available'}</p>
-        <p><strong>Due Date:</strong> {task.due_date}</p>
-        <p><strong>Posted by:</strong> {task.poster.username}</p>
+        <h3>Task Details</h3>
+        <p className="task-description">{task.description}</p>
+
+        {task.tags && task.tags.length > 0 && (
+          <div className="tags-section">
+            <strong>Tags:</strong>
+            <div className="tags-container">
+              {task.tags.map(tag => (
+                <span key={tag.id} className="tag-badge">{tag.name}</span>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {task.attachments && task.attachments.length > 0 && (
+          <div className="attachments-section">
+            <strong>Attachments:</strong>
+            <div className="attachments-container">
+              {task.attachments.map(att => (
+                <div key={att.id} className="attachment-item">
+                  <a href={att.file} target="_blank" rel="noopener noreferrer">
+                    <img src={att.file} alt="attachment" className="attachment-thumbnail" />
+                  </a>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+
+        <div className="task-meta-grid">
+          <div className="meta-item">
+            <strong>Location</strong>
+            <span>{task.location || 'Not available'}</span>
+          </div>
+          <div className="meta-item">
+            <strong>Due Date</strong>
+            <span>{new Date(task.due_date).toLocaleDateString()}</span>
+          </div>
+        </div>
       </div>
 
       <div className="bids-section">
         <h3>Bids ({task.bids.length})</h3>
+        {editBidError && <p className="bids-section-error">{editBidError}</p>}
         {task.bids.length > 0 ? (
           <ul className="bids-list">
             {task.bids.map((bid) => (
@@ -146,7 +216,8 @@ export default function TaskDetail({ taskId, onBidSuccess, onClose, hideBackButt
                   <EditBidForm
                     bid={bid}
                     onSave={handleUpdateBid}
-                    onCancel={() => setEditingBidId(null)}
+                    onCancel={() => { setEditingBidId(null); setEditBidError(""); }}
+                    onSetError={setEditBidError}
                   />
                 ) : (
                   <>
@@ -180,7 +251,9 @@ export default function TaskDetail({ taskId, onBidSuccess, onClose, hideBackButt
       </div>
 
       {user && !isTaskOwner && task.status === 'OPEN' && (
-        <BidForm taskId={task.id} onBidSuccess={handleNewBid} />
+        <div className="make-offer-container">
+          <BidForm taskId={task.id} onBidSuccess={handleNewBid} />
+        </div>
       )}
 
       {isTaskOwner && task.status === 'OPEN' && (

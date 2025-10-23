@@ -148,15 +148,17 @@ export default function BrowseTasks(){
         <TaskList tasks={filteredTasks} onTaskClick={handleTaskSelect} />
         </div>
         <div className="task-detail-column">
-          {selectedTaskId ? (
-            <TaskDetail
-              taskId={selectedTaskId}
-              onBidSuccess={handleBidSuccess}
-              onClose={handleTaskDeselect}
-            />
-          ) : (
-            <Map tasks={filteredTasks} onTaskClick={handleTaskSelect} />
-          )}
+          <div className="task-detail-content-wrapper">
+            {selectedTaskId ? (
+              <TaskDetail
+                taskId={selectedTaskId}
+                onBidSuccess={handleBidSuccess}
+                onClose={handleTaskDeselect}
+              />
+            ) : (
+              <Map tasks={filteredTasks} onTaskClick={handleTaskSelect} />
+            )}
+          </div>
         </div>
       </div>
     </div>

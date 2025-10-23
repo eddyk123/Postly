@@ -1,19 +1,20 @@
 import React, { useState } from "react";
+import "../styles/TaskDetail.css";
 
-export default function EditBidForm({ bid, onSave, onCancel }) {
+export default function EditBidForm({ bid, onSave, onCancel, onSetError }) {
   const [price, setPrice] = useState(bid.price);
   const [comment, setComment] = useState(bid.comment);
-  const [error, setError] = useState("");
 
   const handleSave = () => {
     if (parseFloat(price) <= 0 || !price) {
-      setError("Price must be a positive number.");
+      onSetError("Price must be a positive number.");
       return;
     }
     if (comment.length > 1000) {
-      setError("Comment cannot exceed 1000 characters.");
+      onSetError("Comment cannot exceed 1000 characters.");
       return;
     }
+    onSetError(""); // Clear error on successful validation
     onSave(bid.id, { price, comment });
   };
 
@@ -39,10 +40,9 @@ export default function EditBidForm({ bid, onSave, onCancel }) {
           className="edit-bid-textarea"
         ></textarea>
       </div>
-      {error && <p className="error-message" style={{marginBottom: '10px'}}>{error}</p>}
       <div className="edit-bid-actions">
-        <button onClick={handleSave} className="save-btn">Save</button>
-        <button onClick={onCancel} className="cancel-btn">Cancel</button>
+        <button onClick={handleSave} className="edit-btn">Save</button>
+        <button onClick={onCancel} className="withdraw-btn">Cancel</button>
       </div>
     </div>
   );

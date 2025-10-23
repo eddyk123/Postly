@@ -96,7 +96,7 @@ button:disabled,
   top: 100px;
 }
 
-.error-message {
+.taskform-card .error-message {
   position: absolute;
   color: #dc3545;
   background-color: #f8d7da;

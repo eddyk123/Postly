@@ -117,7 +117,7 @@ class AttachmentSerializer(serializers.ModelSerializer):
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = CustomUser
-        fields = ('id', 'username', 'first_name', 'last_name')
+        fields = ('id', 'username', 'first_name', 'last_name', 'profile_photo')
 
 class BidSerializer(serializers.ModelSerializer):
 
@@ -179,9 +179,7 @@ class TaskSerializer(serializers.ModelSerializer):
     poster = UserSerializer(read_only=True)
     bids = BidSerializer(many=True, read_only=True)
     contract = NestedContractSerializer(read_only=True)
-    tags = serializers.PrimaryKeyRelatedField(
-        many=True, queryset=Tag.objects.all()
-    )
+    tags = TagSerializer(many=True, read_only=True)
     attachments = AttachmentSerializer(many=True, read_only=True)
 
     class Meta:
