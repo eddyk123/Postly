@@ -137,6 +137,9 @@ export default function ContractDetail() {
                   </p>
                   {!isMyRequest && (
                     <div>
+                      {pendingRequest.proposed_price && <p><strong>New Proposed Price:</strong> ${pendingRequest.proposed_price}</p>}
+                      {pendingRequest.proposed_due_date && <p><strong>New Proposed Due Date:</strong> {new Date(pendingRequest.proposed_due_date).toLocaleDateString()}</p>}
+                      <p><strong>Reason for change:</strong> {pendingRequest.reason}</p>
                       <button onClick={() => handleApproveRequest(pendingRequest)}>Approve</button>
                       <button onClick={() => handleDenyRequest(pendingRequest)}>Deny</button>
                     </div>
