@@ -25,23 +25,35 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const isRefreshTokenExpired = () => {
+    const refreshToken = localStorage.getItem("refreshToken");
+    if (!refreshToken) return true;
+    try {
+      const payload = JSON.parse(atob(refreshToken.split(".")[1]));
+      return Date.now() >= payload.exp * 1000;
+    } catch (err) {
+      return true; // if parsing fails, treat as expired
+    }
+  };
+
   const logout = () => {
     console.log("Logging out user");
     localStorage.removeItem("accessToken");
     localStorage.removeItem("refreshToken");
+    delete axios.defaults.headers.common["Authorization"];
     setToken("");
     setLoggedIn(false);
     setUsername("");
     setUser(null);
   };
 
+  const tokenRef = useRef(token);
+
   const refreshAccessToken = async () => {
-    if (refreshingPromiseRef.current) {
-      return refreshingPromiseRef.current;
-    }
+    if (refreshingPromiseRef.current) return refreshingPromiseRef.current;
 
     const refreshToken = localStorage.getItem("refreshToken");
-    if (!refreshToken) {
+    if (isRefreshTokenExpired()) {
       logout();
       return false;
     }
@@ -53,11 +65,10 @@ export const AuthProvider = ({ children }) => {
         if (!access) throw new Error("No access token in response");
 
         localStorage.setItem("accessToken", access);
-        if (refresh) {
-          localStorage.setItem("refreshToken", refresh);
-        }
+        if (refresh) localStorage.setItem("refreshToken", refresh);
 
         setToken(access);
+        tokenRef.current = access; // sync ref
         axios.defaults.headers.common["Authorization"] = `Bearer ${access}`;
         console.log("Access token refreshed successfully");
         return true;
@@ -74,11 +85,13 @@ export const AuthProvider = ({ children }) => {
     return refreshingPromiseRef.current;
   };
 
+
   const login = (accessToken, refreshToken, userData) => {
     localStorage.setItem("accessToken", accessToken);
     localStorage.setItem("refreshToken", refreshToken);
     axios.defaults.headers.common["Authorization"] = `Bearer ${accessToken}`;
     setToken(accessToken);
+    tokenRef.current = accessToken;
     setLoggedIn(true);
     setUsername(userData.username);
     setUser(userData);
@@ -89,61 +102,150 @@ export const AuthProvider = ({ children }) => {
     const checkLoggedInUser = async () => {
       const storedToken = localStorage.getItem("accessToken");
       const refreshToken = localStorage.getItem("refreshToken");
-
+  
       if (!storedToken || !refreshToken) {
         logout();
         setIsLoading(false);
         return;
       }
-
-      axios.defaults.headers.common["Authorization"] = `Bearer ${storedToken}`;
-
+     
+      // check if access token is expired locally
+      if (isTokenExpired(storedToken)) {
+        console.warn("Access token expired, attempting refresh...");
+        const refreshed = await refreshAccessToken();
+        if (!refreshed) {
+          logout();
+          setIsLoading(false);
+          return;
+        }
+      }
+  
+      // token is valid now
+      const validToken = localStorage.getItem("accessToken");
+      axios.defaults.headers.common["Authorization"] = `Bearer ${validToken}`;
+  
       try {
         const response = await axios.get(`${BASE_URL}/user/`);
         setUser(response.data);
         setUsername(response.data.username);
         setLoggedIn(true);
-        setToken(storedToken);
+        setToken(validToken);
       } catch (err) {
-        console.warn("Access token expired, attempting refresh...");
-        const refreshed = await refreshAccessToken();
-        if (!refreshed) logout();
+        console.error("Failed to fetch user:", err.response?.data || err.message);
+        logout();
       } finally {
         setIsLoading(false);
       }
     };
-
+  
     checkLoggedInUser();
-
-    // ✅ Add axios interceptor for auto-refresh and retry
+  
     const interceptor = axios.interceptors.response.use(
-      (response) => response,
+      (res) => res,
       async (error) => {
         const originalRequest = error.config;
-
-        // only handle 401 once per request
+  
         if (error.response?.status === 401 && !originalRequest._retry) {
           originalRequest._retry = true;
+  
+          // try refresh only if refresh token exists
+          const refreshToken = localStorage.getItem("refreshToken");
+          if (!refreshToken) {
+            logout();
+            return Promise.reject(error);
+          }
+  
           const refreshed = await refreshAccessToken();
-
           if (refreshed) {
             const newAccess = localStorage.getItem("accessToken");
             originalRequest.headers["Authorization"] = `Bearer ${newAccess}`;
-            return axios(originalRequest); // retry request
+            return axios(originalRequest); // retry original request
           } else {
             logout();
           }
         }
-
+  
         return Promise.reject(error);
       }
     );
-
-    // cleanup
+  
     return () => {
       axios.interceptors.response.eject(interceptor);
     };
   }, []);
+  
+  useEffect(() => {
+    if (!tokenRef.current) return;
+  
+    let timeoutId;
+  
+    const setTokenTimeout = () => {
+      try {
+        const payload = JSON.parse(atob(tokenRef.current.split(".")[1]));
+        const expiresAt = payload.exp * 1000;
+        const timeLeft = expiresAt - Date.now();
+  
+        if (timeLeft <= 0) {
+          const refreshToken = localStorage.getItem("refreshToken");
+          if (!refreshToken) {
+            // refresh token expired -> force logout
+            logout();
+            return;
+          }
+          refreshAccessToken().then((refreshed) => {
+            if (!refreshed) logout();
+          });
+          return;
+        }
+  
+        timeoutId = setTimeout(async () => {
+          const refreshToken = localStorage.getItem("refreshToken");
+          if (!refreshToken) {
+            logout(); // refresh token expired -> log out
+            return;
+          }
+          const refreshed = await refreshAccessToken();
+          if (!refreshed) logout();
+          else setTokenTimeout(); // restart timer for new token
+        }, timeLeft);
+  
+      } catch (err) {
+        console.error("Failed to parse access token", err);
+        logout();
+      }
+    };
+  
+    setTokenTimeout();
+  
+    return () => clearTimeout(timeoutId);
+  }, [token, logout]);
+  
+  useEffect(() => {
+    const refreshToken = localStorage.getItem("refreshToken");
+    if (!refreshToken) return;
+  
+    try {
+      const payload = JSON.parse(atob(refreshToken.split(".")[1]));
+      const expiresAt = payload.exp * 1000;
+      const timeLeft = expiresAt - Date.now();
+  
+      if (timeLeft <= 0) {
+        logout();
+        return;
+      }
+  
+      const logoutTimer = setTimeout(() => {
+        console.warn("Refresh token expired, logging out automatically");
+        logout();
+      }, timeLeft);
+  
+      return () => clearTimeout(logoutTimer);
+    } catch (err) {
+      console.error("Failed to parse refresh token", err);
+      logout();
+    }
+  }, [token]);
+  
 
   return (
     <AuthContext.Provider
@@ -161,3 +263,4 @@ export const AuthProvider = ({ children }) => {
     </AuthContext.Provider>
   );
 };
+
