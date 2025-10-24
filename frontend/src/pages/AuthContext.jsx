@@ -1,4 +1,4 @@
-import React, { createContext, useState, useEffect } from "react";
+import React, { createContext, useState, useEffect, useRef } from "react";
 import axios from "axios";
 
 export const AuthContext = createContext();
@@ -11,6 +11,8 @@ export const AuthProvider = ({ children }) => {
   const [token, setToken] = useState("");
   const [isLoading, setIsLoading] = useState(true);
 
+  // persist refresh state between renders
+  const refreshingPromiseRef = useRef(null);
 
   const isTokenExpired = (accessToken) => {
     if (!accessToken) return true;
@@ -23,104 +25,6 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-
-  const refreshAccessToken = async () => {
-    const refreshToken = localStorage.getItem("refreshToken");
-    if (!refreshToken) {
-      console.warn("No refresh token found.");
-      logout();
-      return false;
-    }
-
-    try {
-      const refreshResponse = await axios.post(`${BASE_URL}/token/refresh/`, {
-        refresh: refreshToken,
-      });
-
-      const { access } = refreshResponse.data;
-      if (!access) {
-        console.warn("Refresh token rejected by server. Logging out.");
-        logout();
-        return false;
-      }
-
-      setToken(access);
-      localStorage.setItem("accessToken", access);
-
-      if (refreshResponse.data.refresh) {
-        localStorage.setItem("refreshToken", refreshResponse.data.refresh);
-      }
-
-      console.log("Access token refreshed:", access);
-      return true;
-    } catch (error) {
-      console.error("Refresh token expired or invalid:", error.response?.data || error.message);
-      logout();
-      return false;
-    }
-  };
-
- 
-  useEffect(() => {
-    const checkLoggedInUser = async () => {
-      const storedToken = localStorage.getItem("accessToken");
-      const refreshToken = localStorage.getItem("refreshToken");
-
-      if (!storedToken || !refreshToken) {
-        setLoggedIn(false);
-        setUser(null);
-        setUsername("");
-        setToken("");
-        setIsLoading(false);
-        return;
-      }
-
-      try {
-        // Verify access token
-        const config = { headers: { Authorization: `Bearer ${storedToken}` } };
-        const response = await axios.get(`${BASE_URL}/user/`, config);
-        setUser(response.data);
-        setUsername(response.data.username);
-        setLoggedIn(true);
-        setToken(storedToken);
-      } catch (err) {
-        console.warn("Access token expired, attempting refresh...");
-        const refreshed = await refreshAccessToken();
-        if (!refreshed) {
-          logout();
-        }
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    checkLoggedInUser();
-
-    const interval = setInterval(async () => {
-      const accessToken = localStorage.getItem("accessToken");
-      // Only refresh if access token is expired
-      if (isTokenExpired(accessToken)) {
-        console.log("Access token expired, refreshing...");
-        await refreshAccessToken();
-      } else {
-        console.log("Access token still valid, no refresh needed");
-      }
-    }, 40 * 1000);
-
-    return () => clearInterval(interval);
-  }, []);
-
-
-  const login = (accessToken, refreshToken, userData) => {
-    localStorage.setItem("accessToken", accessToken);
-    localStorage.setItem("refreshToken", refreshToken);
-    setToken(accessToken);
-    setLoggedIn(true);
-    setUsername(userData.username);
-    setIsLoading(false);
-    setUser(userData);
-  };
-
   const logout = () => {
     console.log("Logging out user");
     localStorage.removeItem("accessToken");
@@ -131,19 +35,126 @@ export const AuthProvider = ({ children }) => {
     setUser(null);
   };
 
+  const refreshAccessToken = async () => {
+    if (refreshingPromiseRef.current) {
+      return refreshingPromiseRef.current;
+    }
+
+    const refreshToken = localStorage.getItem("refreshToken");
+    if (!refreshToken) {
+      logout();
+      return false;
+    }
+
+    refreshingPromiseRef.current = axios
+      .post(`${BASE_URL}/token/refresh/`, { refresh: refreshToken })
+      .then((res) => {
+        const { access, refresh } = res.data;
+        if (!access) throw new Error("No access token in response");
+
+        localStorage.setItem("accessToken", access);
+        if (refresh) {
+          localStorage.setItem("refreshToken", refresh);
+        }
+
+        setToken(access);
+        axios.defaults.headers.common["Authorization"] = `Bearer ${access}`;
+        console.log("Access token refreshed successfully");
+        return true;
+      })
+      .catch((err) => {
+        console.error("Refresh failed:", err.response?.data || err.message);
+        logout();
+        return false;
+      })
+      .finally(() => {
+        refreshingPromiseRef.current = null;
+      });
+
+    return refreshingPromiseRef.current;
+  };
+
+  const login = (accessToken, refreshToken, userData) => {
+    localStorage.setItem("accessToken", accessToken);
+    localStorage.setItem("refreshToken", refreshToken);
+    axios.defaults.headers.common["Authorization"] = `Bearer ${accessToken}`;
+    setToken(accessToken);
+    setLoggedIn(true);
+    setUsername(userData.username);
+    setUser(userData);
+    setIsLoading(false);
+  };
+
+  useEffect(() => {
+    const checkLoggedInUser = async () => {
+      const storedToken = localStorage.getItem("accessToken");
+      const refreshToken = localStorage.getItem("refreshToken");
+
+      if (!storedToken || !refreshToken) {
+        logout();
+        setIsLoading(false);
+        return;
+      }
+
+      axios.defaults.headers.common["Authorization"] = `Bearer ${storedToken}`;
+
+      try {
+        const response = await axios.get(`${BASE_URL}/user/`);
+        setUser(response.data);
+        setUsername(response.data.username);
+        setLoggedIn(true);
+        setToken(storedToken);
+      } catch (err) {
+        console.warn("Access token expired, attempting refresh...");
+        const refreshed = await refreshAccessToken();
+        if (!refreshed) logout();
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    checkLoggedInUser();
+
+    // ✅ Add axios interceptor for auto-refresh and retry
+    const interceptor = axios.interceptors.response.use(
+      (response) => response,
+      async (error) => {
+        const originalRequest = error.config;
+
+        // only handle 401 once per request
+        if (error.response?.status === 401 && !originalRequest._retry) {
+          originalRequest._retry = true;
+          const refreshed = await refreshAccessToken();
+
+          if (refreshed) {
+            const newAccess = localStorage.getItem("accessToken");
+            originalRequest.headers["Authorization"] = `Bearer ${newAccess}`;
+            return axios(originalRequest); // retry request
+          } else {
+            logout();
+          }
+        }
+
+        return Promise.reject(error);
+      }
+    );
+
+    // cleanup
+    return () => {
+      axios.interceptors.response.eject(interceptor);
+    };
+  }, []);
+
   return (
     <AuthContext.Provider
       value={{
         loggedIn,
-        setLoggedIn,
         username,
-        setUsername,
+        user,
         token,
         isLoading,
         login,
         logout,
-        user,
-        setUser,
       }}
     >
       {children}
