@@ -20,6 +20,7 @@ import AdministrationPanel from "./pages/AdministrationPanel";
 import AdminTasks from "./pages/AdminTasks";
 import AdminReviews from "./pages/AdminReviews";
 import AdminUsers from "./pages/AdminUsers";
+import NotFound from "./pages/NotFound";
 
 function App() {
 
@@ -50,6 +51,7 @@ function App() {
           <Route path="reviews" element={<AdminReviews />} />
           <Route path="users" element={<AdminUsers />} />
        </Route>
+       <Route path="*" element={<NotFound />} />
      </Route>
    </Routes>
    </BrowserRouter> 
