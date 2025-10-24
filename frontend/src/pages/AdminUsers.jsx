@@ -81,7 +81,7 @@ export default function AdminUsers() {
 
       {err && <div className="alert error">{err}</div>}
 
-      <div className="table">
+      <div className="table table-users">
         <div className="tr th">
           <div>User ID</div><div>Username</div><div>Email</div>
           <div>Given</div><div>Received</div><div>Status</div><div>Actions</div>

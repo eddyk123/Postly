@@ -51,7 +51,7 @@ export default function AdminTasks() {
 
       {err && <div className="alert error">{err}</div>}
 
-      <div className="table">
+      <div className="table table-tasks">
         <div className="tr th">
           <div>Title</div><div>Description</div><div>Category</div><div>Budget</div><div>Status</div><div>Actions</div>
         </div>

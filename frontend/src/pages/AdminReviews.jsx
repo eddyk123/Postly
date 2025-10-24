@@ -76,7 +76,7 @@ export default function AdminReviews() {
 
       {err && <div className="alert error">{err}</div>}
 
-      <div className="table">
+      <div className="table table-reviews">
         <div className="tr th">
           <div>ID</div><div>Reviewer → Reviewee</div><div>Rating</div><div>Text</div><div>Status</div><div>Actions</div>
         </div>

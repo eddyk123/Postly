@@ -92,7 +92,7 @@ export default function AdministrationPanel() {
       {/* Top 5 reviewees (by count) */}
       <section className="panel">
         <div className="panel-title">Top 5 reviewees (by count)</div>
-        <div className="table">
+        <div className="table table-reviewees">
           <div className="tr th">
             <div>User</div><div>Email</div><div>Avg Rating</div><div>Count</div>
           </div>
