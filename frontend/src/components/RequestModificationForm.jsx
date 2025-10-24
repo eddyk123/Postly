@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import '../styles/RequestModificationForm.css';
 
 const ERRORS = {
   date: "The date cannot be in the past.",
@@ -46,43 +47,54 @@ export default function RequestModificationForm({ onSubmit, onCancel }) {
    };
 
    return (
-     <form onSubmit={handleSubmit}>
-       <h4>Request a Modification</h4>
-       <p>Leave fields blank to keep them unchanged.</p>
-       <div>
-         <label htmlFor="proposedPrice">New Price ($)</label>
-         <input
-           id="proposedPrice"
-           type="number"
-           step="0.01"
-           value={proposedPrice}
-           onChange={(e) => setProposedPrice(e.target.value)}
-         />
-         {errors.budget && <p style={{ color: 'red' }}>{errors.budget}</p>}
-       </div>
-       <div>
-         <label htmlFor="proposedDueDate">New Due Date</label>
-         <input
-           id="proposedDueDate"
-           type="date"
-           value={proposedDueDate}
-           onChange={(e) => setProposedDueDate(e.target.value)}
-         />
-         {errors.date && <p style={{ color: 'red' }}>{errors.date}</p>}
-       </div>
-       <div>
-         <label htmlFor="reason">Reason for Request</label>
-         <textarea
-           id="reason"
-           value={reason}
-           onChange={(e) => setReason(e.target.value)}
-           required
-         />
-       </div>
-       <div>
-         <button type="submit">Submit Request</button>
-         <button type="button" onClick={onCancel}>Cancel</button>
-       </div>
-     </form>
+     <div className="modification-form-container">
+       <form onSubmit={handleSubmit}>
+         <h4>Request a Modification</h4>
+         <p>Leave fields blank to keep them unchanged.</p>
+         
+         <div className="form-group">
+           <label htmlFor="proposedPrice">New Price ($)</label>
+           <input
+             id="proposedPrice"
+             type="text"
+             inputMode="decimal"
+             value={proposedPrice}
+             onChange={(e) => {
+                const value = e.target.value;
+                if (/^\d*\.?\d{0,2}$/.test(value)) {
+                  setProposedPrice(value);
+                }
+              }}
+           />
+           {errors.budget && <p className="field-error">{errors.budget}</p>}
+         </div>
+
+         <div className="form-group">
+           <label htmlFor="proposedDueDate">New Due Date</label>
+           <input
+             id="proposedDueDate"
+             type="date"
+             value={proposedDueDate}
+             onChange={(e) => setProposedDueDate(e.target.value)}
+           />
+           {errors.date && <p className="field-error">{errors.date}</p>}
+         </div>
+
+         <div className="form-group">
+           <label htmlFor="reason">Reason for Request</label>
+           <textarea
+             id="reason"
+             value={reason}
+             onChange={(e) => setReason(e.target.value)}
+             required
+           />
+         </div>
+
+         <div className="form-actions">
+           <button type="submit" className="submit-btn">Submit Request</button>
+           <button type="button" className="cancel-btn" onClick={onCancel}>Cancel</button>
+         </div>
+       </form>
+     </div>
    );
 }
