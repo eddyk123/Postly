@@ -5,6 +5,7 @@ import TaskDetail from "../components/TaskDetail";
 import SearchBar from "../components/SearchBar";
 import { AuthContext } from "./AuthContext";
 import Map from "../components/Map";
+import LiquidEther from "../components/LiquidEther";
 import "../styles/BrowseTasks.css";
 
 export default function BrowseTasks() {
@@ -67,23 +68,44 @@ export default function BrowseTasks() {
         <SearchBar onSearch={handleSearch} onClear={handleClearSearch} />
       </div>
       <div className="browse-tasks-container">
-        <div className="task-list-column">
-          {noResultsMessage && (
-            <p className="no-results-message">{noResultsMessage}</p>
-          )}
-          <TaskList tasks={tasks} onTaskClick={handleTaskSelect} />
+        <div className="browse-tasks-background">
+          <LiquidEther
+            colors={["#004d40", "#00796b", "#004d40"]}
+            mouseForce={20}
+            cursorSize={100}
+            isViscous={false}
+            viscous={30}
+            iterationsViscous={32}
+            iterationsPoisson={32}
+            resolution={0.5}
+            isBounce={false}
+            autoDemo={true}
+            autoSpeed={0.5}
+            autoIntensity={2.2}
+            takeoverDuration={0.25}
+            autoResumeDelay={300}
+            autoRampDuration={0.6}
+          />
         </div>
-        <div className="task-detail-column">
-          <div className="task-detail-content-wrapper">
-            {selectedTaskId ? (
-              <TaskDetail
-                taskId={selectedTaskId}
-                onBidSuccess={handleBidSuccess}
-                onClose={handleTaskDeselect}
-              />
-            ) : (
-              <Map tasks={tasks} onTaskClick={handleTaskSelect} />
+        <div className="tasks-content-wrapper">
+          <div className="task-list-column">
+            {noResultsMessage && (
+              <p className="no-results-message">{noResultsMessage}</p>
             )}
+            <TaskList tasks={tasks} onTaskClick={handleTaskSelect} />
+          </div>
+          <div className="task-detail-column">
+            <div className="task-detail-content-wrapper">
+              {selectedTaskId ? (
+                <TaskDetail
+                  taskId={selectedTaskId}
+                  onBidSuccess={handleBidSuccess}
+                  onClose={handleTaskDeselect}
+                />
+              ) : (
+                <Map tasks={tasks} onTaskClick={handleTaskSelect} />
+              )}
+            </div>
           </div>
         </div>
       </div>

@@ -2,6 +2,7 @@ import React, { useState, useContext } from "react";
 import axios from "axios";
 import { useNavigate } from 'react-router-dom';
 import { AuthContext } from "./AuthContext";
+import LiquidEther from "../components/LiquidEther";
 import "../styles/Login.css";
 
 export default function Login() {
@@ -68,34 +69,56 @@ export default function Login() {
 
   return (
   <div className="login-container">
-    {error && <p className="error-message">{error}</p>}
-    {successMessage && <p className="success-message">{successMessage}</p>}
+    <div className="login-background">
+      <LiquidEther
+            colors={["#004d40", "#00796b", "#004d40"]}
+            mouseForce={20}
+            cursorSize={100}
+            isViscous={false}
+            viscous={30}
+            iterationsViscous={32}
+            iterationsPoisson={32}
+            resolution={0.5}
+            isBounce={false}
+            autoDemo={true}
+            autoSpeed={0.5}
+            autoIntensity={2.2}
+            takeoverDuration={0.25}
+            autoResumeDelay={300}
+            autoRampDuration={0.6}
+        />
+    </div>
 
-    <div className="login-form">
-      <h2>Login</h2>
-      <form onSubmit={handleSubmit}>
-        <div className="form-group">
-          <label>Email:</label>
-          <input
-            type="email"
-            name="email"
-            value={formData.email}
-            onChange={handleChange}
-          />
-        </div>
-        <div className="form-group">
-          <label>Password:</label>
-          <input
-            type="password"
-            name="password"
-            value={formData.password}
-            onChange={handleChange}
-          />
-        </div>
-        <button type="submit" disabled={isLoading}>
-          Login
-        </button>
-      </form>
+    <div className="login-content">
+      {error && <p className="error-message">{error}</p>}
+      {successMessage && <p className="success-message">{successMessage}</p>}
+
+      <div className="login-form">
+        <h2>Login</h2>
+        <form onSubmit={handleSubmit}>
+          <div className="form-group">
+            <label>Email:</label>
+            <input
+              type="email"
+              name="email"
+              value={formData.email}
+              onChange={handleChange}
+            />
+          </div>
+          <div className="form-group">
+            <label>Password:</label>
+            <input
+              type="password"
+              name="password"
+              value={formData.password}
+              onChange={handleChange}
+            />
+          </div>
+          <button type="submit" disabled={isLoading}>
+            Login
+          </button>
+        </form>
+      </div>
     </div>
   </div>
 );
