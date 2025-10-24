@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { AuthContext } from "./AuthContext";
 import LiquidEther from "../components/LiquidEther";
 import "../styles/Login.css";
+import { FaEye, FaEyeSlash } from "react-icons/fa";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -24,6 +25,7 @@ export default function Login() {
   const [isLoading, setIsLoading] = useState(false);
   const [successMessage, setSuccessMessage] = useState(null);
   const [error, setError] = useState(null);
+  const [showPasswordInput, setShowPasswordInput] = useState(false); 
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -70,23 +72,7 @@ export default function Login() {
   return (
   <div className="login-container">
     <div className="login-background">
-      <LiquidEther
-            colors={["#004d40", "#00796b", "#004d40"]}
-            mouseForce={20}
-            cursorSize={100}
-            isViscous={false}
-            viscous={30}
-            iterationsViscous={32}
-            iterationsPoisson={32}
-            resolution={0.5}
-            isBounce={false}
-            autoDemo={true}
-            autoSpeed={0.5}
-            autoIntensity={2.2}
-            takeoverDuration={0.25}
-            autoResumeDelay={300}
-            autoRampDuration={0.6}
-        />
+      
     </div>
 
     <div className="login-content">
@@ -94,10 +80,10 @@ export default function Login() {
       {successMessage && <p className="success-message">{successMessage}</p>}
 
       <div className="login-form">
-        <h2>Login</h2>
+        <h2>Login to your account</h2>
         <form onSubmit={handleSubmit}>
           <div className="form-group">
-            <label>Email:</label>
+            <label>Email</label>
             <input
               type="email"
               name="email"
@@ -106,13 +92,19 @@ export default function Login() {
             />
           </div>
           <div className="form-group">
-            <label>Password:</label>
+            <label>Password</label>
             <input
-              type="password"
+              type={showPasswordInput ? "text": "password"}
               name="password"
               value={formData.password}
               onChange={handleChange}
             />
+            <span
+                  className="login-password-toggle-icon"
+                  onClick={() => setShowPasswordInput((s) => !s)}
+                >
+                  {showPasswordInput ? <FaEyeSlash /> : <FaEye />}
+                </span>
           </div>
           <button type="submit" disabled={isLoading}>
             Login

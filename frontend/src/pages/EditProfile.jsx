@@ -190,7 +190,7 @@ export default function EditProfile() {
             ) : formData.profile_photo ? (
               <img
                 src={formData.profile_photo}
-                alt="Profile"
+                alt=""
                 className="profile-photo"
               />
             ) : (
