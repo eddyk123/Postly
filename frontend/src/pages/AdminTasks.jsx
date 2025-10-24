@@ -46,7 +46,7 @@ export default function AdminTasks() {
 
       <div className="tool-row">
         <input className="ipt" placeholder="Search task title/desc/category" value={q} onChange={e=>setQ(e.target.value)} />
-        <button className="btn" onClick={load}>Search</button>
+        <button className="admin-btn admin-btn--accent" onClick={load}>Search</button>
       </div>
 
       {err && <div className="alert error">{err}</div>}
@@ -63,7 +63,7 @@ export default function AdminTasks() {
             <div>{j.budget ?? "-"}</div>
             <div>{(j.is_approved ? "Approved" : (j.status || "Pending"))}</div>
             <div className="row">
-              <button className="btn danger" onClick={()=>remove(j.id)}>Remove</button>
+              <button className="admin-btn admin-btn--neutral" onClick={()=>remove(j.id)}>Remove</button>
             </div>
           </div>
         ))}
