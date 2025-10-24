@@ -1,0 +1,81 @@
+.modification-form-container {
+  padding: 20px;
+  background-color: #f9f9f9;
+  border-radius: 8px;
+}
+
+.modification-form-container h4 {
+  margin-top: 0;
+  margin-bottom: 20px;
+  font-size: 1.5rem;
+  color: var(--theme-primary);
+  text-align: center;
+}
+
+.modification-form-container .form-group {
+  margin-bottom: 15px;
+}
+
+.modification-form-container .form-group label {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: bold;
+  color: #555;
+}
+
+.modification-form-container .form-group input,
+.modification-form-container .form-group textarea {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  box-sizing: border-box;
+  font-size: 1rem;
+}
+
+.modification-form-container .form-group textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+.modification-form-container .form-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.modification-form-container .form-actions button {
+  flex: 1;
+  padding: 12px;
+  border-radius: 5px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.modification-form-container .form-actions .submit-btn {
+  background-color: var(--theme-primary);
+  color: white;
+  border: 1px solid var(--theme-primary);
+}
+
+.modification-form-container .form-actions .submit-btn:hover {
+  background-color: var(--theme-accent);
+}
+
+.modification-form-container .form-actions .cancel-btn {
+  background-color: #6c757d;
+  color: white;
+  border: 1px solid #6c757d;
+}
+
+.modification-form-container .form-actions .cancel-btn:hover {
+  background-color: #5a6268;
+}
+
+.modification-form-container .field-error {
+  color: #dc3545;
+  font-size: 0.875em;
+  margin-top: 5px;
+}
