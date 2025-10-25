@@ -51,11 +51,3 @@
   background-color: #cccccc;
   cursor: not-allowed;
 }
-
-.centered-task-form {
-  display: flex;
-  justify-content: center;
-  height: 100%;
-  width: 100%;
-  transform: translateX(-40px);
-}

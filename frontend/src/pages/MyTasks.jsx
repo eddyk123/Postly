@@ -163,13 +163,11 @@ export default function MyTasks() {
             <div className="task-detail-content-wrapper">
               {selectedTask ? (
                 isEditing ? (
-                  <div className="centered-task-form">
-                    <TaskForm
-                      initialData={selectedTask}
-                      onSubmit={handleFormSubmit}
-                      submitText="Update Task"
-                    />
-                  </div>
+                  <TaskForm
+                    initialData={selectedTask}
+                    onSubmit={handleFormSubmit}
+                    submitText="Update Task"
+                  />
                 ) : (
                   <div className="my-task-detail-wrapper">
                     <div className="task-detail-scroll">
