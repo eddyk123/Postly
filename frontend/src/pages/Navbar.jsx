@@ -80,7 +80,10 @@ export default function Navbar() {
           <li>
             <NavLink to="/tasks">Browse Tasks</NavLink>
           </li>
-          <li>
+
+          {loggedIn && (
+            <>
+            <li>
             <NavLink to="/my-tasks">My Tasks</NavLink>
           </li>
           <li>
@@ -92,6 +95,10 @@ export default function Navbar() {
           <li>
             <NavLink to="/admin">Admin</NavLink>
           </li>
+            </>
+          )}
+          
+          
         </ul>
 
         <ul className="nav-right">
