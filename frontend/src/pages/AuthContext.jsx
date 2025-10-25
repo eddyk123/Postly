@@ -252,6 +252,7 @@ export const AuthProvider = ({ children }) => {
       value={{
         loggedIn,
         username,
+        setUsername
         user,
         token,
         isLoading,
