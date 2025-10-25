@@ -43,9 +43,7 @@ export default function TaskForm({
   const [formData, setFormData] = useState({
     title: initialData.title || "",
     description: initialData.description || "",
-    tag: initialData.tags
-      ? initialData.tags.map((t) => (typeof t === "object" ? t.id : t))
-      : [],
+    tag_ids: initialData.tags?.map((t) => t.id) || [],
     budget: initialData.budget || "",
   });
 
@@ -139,7 +137,7 @@ export default function TaskForm({
       await onSubmit({ formData, date, files, existingFiles, locationData });
       // Reset form if creating new task
       if (!initialData.id) {
-        setFormData({ title: "", description: "", tag: [], budget: "" });
+        setFormData({ title: "", description: "", tag_ids: [], budget: "" });
         setDate("");
         setFiles([]);
         setExistingFiles([]);

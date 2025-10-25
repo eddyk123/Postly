@@ -4,7 +4,9 @@ import TaskList from "../components/TaskList";
 import TaskDetail from "../components/TaskDetail";
 import TaskForm from "../components/TaskForm";
 import { AuthContext } from "./AuthContext";
-import "../styles/MyTasks.css";
+import LiquidEther from "../components/LiquidEther";
+import "../styles/BrowseTasks.css"; // Reuse base layout + background
+import "../styles/MyTasks.css"; // Only for MyTasks-specific styling
 
 export default function MyTasks() {
   const [myTasks, setMyTasks] = useState([]);
@@ -40,15 +42,10 @@ export default function MyTasks() {
     setIsEditing(false);
   };
 
-  const handleEditClick = () => {
-    setIsEditing(true);
-  };
-
   const handleTaskUpdate = (updatedTask) => {
-    const updatedTasks = myTasks.map((task) =>
-      task.id === updatedTask.id ? updatedTask : task
+    setMyTasks((prev) =>
+      prev.map((task) => (task.id === updatedTask.id ? updatedTask : task))
     );
-    setMyTasks(updatedTasks);
     setSelectedTask(updatedTask);
     setIsEditing(false);
   };
@@ -78,16 +75,12 @@ export default function MyTasks() {
           const uploadData = new FormData();
           uploadData.append("task", selectedTask.id);
           uploadData.append("file", f);
-          await axios.post(
-            "http://127.0.0.1:8000/api/attachments/upload/",
-            uploadData,
-            {
-              headers: {
-                Authorization: `Bearer ${token}`,
-                "Content-Type": "multipart/form-data",
-              },
-            }
-          );
+          await axios.post("http://127.0.0.1:8000/api/attachments/upload/", uploadData, {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "multipart/form-data",
+            },
+          });
         }
       }
 
@@ -107,7 +100,6 @@ export default function MyTasks() {
         `http://127.0.0.1:8000/api/my-tasks/${selectedTask.id}/`,
         { headers: { Authorization: `Bearer ${token}` } }
       );
-
       setMyTasks((prev) => prev.filter((t) => t.id !== selectedTask.id));
       setSelectedTask(null);
       setIsEditing(false);
@@ -127,7 +119,6 @@ export default function MyTasks() {
         {},
         { headers: { Authorization: `Bearer ${token}` } }
       );
-
       handleTaskUpdate(response.data);
     } catch (err) {
       console.error("Error completing task:", err);
@@ -135,64 +126,100 @@ export default function MyTasks() {
     }
   };
 
-  if (!loggedIn) return <p>Please log in to view your tasks.</p>;
-
   return (
-    <div className="my-tasks-container">
-      <div className="task-list-column">
-        <div style={{ padding: "10px", borderBottom: "1px solid #ccc" }}>
-          <h2>My Posted Tasks</h2>
+    <div className="browse-tasks-page">
+      <div className="browse-tasks-container">
+        <div className="browse-tasks-background">
+          <LiquidEther
+            colors={["#004d40", "#00796b", "#004d40"]}
+            mouseForce={20}
+            cursorSize={100}
+            isViscous={false}
+            viscous={30}
+            iterationsViscous={32}
+            iterationsPoisson={32}
+            resolution={0.5}
+            isBounce={false}
+            autoDemo={true}
+            autoSpeed={0.5}
+            autoIntensity={2.2}
+            takeoverDuration={0.25}
+            autoResumeDelay={300}
+            autoRampDuration={0.6}
+          />
         </div>
-        <TaskList tasks={myTasks} onTaskClick={handleTaskSelect} />
-      </div>
-      <div className="task-detail-column">
-        {selectedTask ? (
-          isEditing ? (
-            <TaskForm
-              initialData={selectedTask}
-              onSubmit={handleFormSubmit}
-              submitText="Update Task"
-            />
-          ) : (
-            <>
-              <TaskDetail
-                taskId={selectedTask.id}
-                onTaskUpdate={handleTaskUpdate}
-                onClose={handleTaskDeselect}
-                hideBackButton={true}
-              />
 
-              <div style={{ marginTop: "10px", display: "flex", gap: "10px" }}>
-                {/* Edit/Delete only for OPEN tasks */}
-                <button
-                  onClick={handleEditClick}
-                  disabled={selectedTask.status !== "OPEN"}
-                >
-                  Edit Task
-                </button>
-                <button
-                  onClick={handleDeleteTask}
-                  style={{ backgroundColor: "#e74c3c", color: "#fff" }}
-                  disabled={selectedTask.status !== "OPEN"}
-                >
-                  Delete Task
-                </button>
+        <div className="tasks-content-wrapper">
+          {loggedIn ? (
+          <>
+          <div className="task-list-column">
+            <div style={{ padding: "10px", borderBottom: "1px solid #ccc" }}>
+              <h2>My Posted Tasks</h2>
+            </div>
+            <TaskList tasks={myTasks} onTaskClick={handleTaskSelect} />
+          </div>
 
-                {/* Complete only for ASSIGNED tasks */}
-                {selectedTask.status === "ASSIGNED" && (
-                  <button
-                    onClick={handleCompleteTask}
-                    style={{ backgroundColor: "#27ae60", color: "#fff" }}
-                  >
-                    Complete Task
-                  </button>
-                )}
-              </div>
-            </>
-          )
+          <div className="task-detail-column">
+            <div className="task-detail-content-wrapper">
+              {selectedTask ? (
+                isEditing ? (
+                  <TaskForm
+                    initialData={selectedTask}
+                    onSubmit={handleFormSubmit}
+                    submitText="Update Task"
+                  />
+                ) : (
+                  <div className="my-task-detail-wrapper">
+                    <div className="task-detail-scroll">
+                      <TaskDetail
+                        taskId={selectedTask.id}
+                        onTaskUpdate={handleTaskUpdate}
+                        onClose={handleTaskDeselect}
+                        hideBackButton={true}
+                      />
+                    </div>
+
+                    <div className="my-task-buttons">
+                      <button
+                        className="task-edit-btn"
+                        onClick={() => setIsEditing(true)}
+                        disabled={selectedTask.status !== "OPEN"}
+                      >
+                        Edit
+                      </button>
+                      <button
+                        className="task-delete-btn"
+                        onClick={handleDeleteTask}
+                        disabled={selectedTask.status !== "OPEN"}
+                      >
+                        Delete
+                      </button>
+                      {selectedTask.status === "ASSIGNED" && (
+                        <button
+                          className="task-complete-btn"
+                          onClick={handleCompleteTask}
+                        >
+                          Complete
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )
+              ) : (
+                <p className="no-results-message">
+                  Select a task to view details.
+                </p>
+              )}
+            </div>
+          </div>
+          </>
         ) : (
-          <p>Select a task to see details.</p>
+          <div className="login-prompt">
+            <h2>My Tasks</h2>
+            <p>You must be logged in to view your tasks.</p>
+          </div>
         )}
+        </div>
       </div>
     </div>
   );
