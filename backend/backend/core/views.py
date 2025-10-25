@@ -347,7 +347,7 @@ class ContractListAPIView(ListAPIView):
 
     def get_queryset(self):
         user = self.request.user
-        return ServiceContract.objects.filter(Q(poster=user) | Q(freelancer=user))
+        return ServiceContract.objects.filter(Q(poster=user) | Q(freelancer=user)).order_by('-created_at')
 
 class ContractDetailAPIView(RetrieveAPIView):
     #gets details for one contract with the permssions restricted to only the parties of the contract
