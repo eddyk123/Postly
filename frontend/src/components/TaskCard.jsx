@@ -40,7 +40,7 @@ export default function TaskCard({ task, onTaskClick }) {
               {task.status}
             </span>
             <span className="due-date">
-              Due {new Date(task.due_date).toLocaleDateString()}
+              {task.due_date ? `Due ${new Date(task.due_date).toLocaleDateString()}` : 'Due N/A'}
             </span>
           </div>
         </div>
