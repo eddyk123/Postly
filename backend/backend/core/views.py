@@ -150,9 +150,43 @@ class TagListAPIView(ListAPIView):
 
 
 class TaskListAPIView(ListAPIView):
-    queryset = Task.objects.all()
     serializer_class = TaskSerializer
     permission_classes = [AllowAny]
+
+    def get_queryset(self):
+        queryset = Task.objects.filter(status='OPEN')
+
+        keyword = self.request.query_params.get('keyword')
+        if keyword:
+            queryset = queryset.filter(
+                Q(title__icontains=keyword) | Q(description__icontains=keyword)
+            )
+
+        min_budget = self.request.query_params.get('minBudget')
+        if min_budget:
+            queryset = queryset.filter(budget__gte=min_budget)
+
+        max_budget = self.request.query_params.get('maxBudget')
+        if max_budget:
+            queryset = queryset.filter(budget__lte=max_budget)
+
+        location = self.request.query_params.get('location')
+        if location:
+            queryset = queryset.filter(location__icontains=location)
+
+        sort_by = self.request.query_params.get('sortBy')
+        if sort_by == 'oldest':
+            queryset = queryset.order_by('created_at')
+        elif sort_by == 'budget_high':
+            queryset = queryset.order_by('-budget')
+        elif sort_by == 'budget_low':
+            queryset = queryset.order_by('budget')
+        elif sort_by == 'due_date':
+            queryset = queryset.order_by('due_date')
+        else:
+            queryset = queryset.order_by('-created_at')
+
+        return queryset[:20]
 
 
 class TaskDetailAPIView(RetrieveAPIView):

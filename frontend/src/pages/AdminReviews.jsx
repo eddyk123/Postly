@@ -71,12 +71,12 @@ export default function AdminReviews() {
           <option value="pending">Pending</option>
           <option value="approved">Approved</option>
         </select>
-        <button className="btn" onClick={load}>Search</button>
+        <button className="admin-btn admin-btn--accent" onClick={load}>Search</button>
       </div>
 
       {err && <div className="alert error">{err}</div>}
 
-      <div className="table">
+      <div className="table table-reviews">
         <div className="tr th">
           <div>ID</div><div>Reviewer → Reviewee</div><div>Rating</div><div>Text</div><div>Status</div><div>Actions</div>
         </div>
@@ -88,8 +88,8 @@ export default function AdminReviews() {
             <div className="ellipsis">{r.text}</div>
             <div>{r.is_approved ? "Approved" : "Pending"}</div>
             <div className="row">
-              {!r.is_approved && <button className="btn" onClick={() => approve(r.id)}>Approve</button>}
-              <button className="btn danger" onClick={() => del(r.id)}>Remove</button>
+              {!r.is_approved && <button className="admin-btn admin-btn--accent" onClick={() => approve(r.id)}>Approve</button>}
+              <button className="admin-btn admin-btn--neutral" onClick={() => del(r.id)}>Remove</button>
             </div>
           </div>
         ))}
