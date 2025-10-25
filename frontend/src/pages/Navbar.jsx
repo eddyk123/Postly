@@ -11,6 +11,7 @@ export default function Navbar() {
   const location = useLocation();
 
   const navRef = useRef(null);
+  const profileRef = useRef(null); 
 
   useEffect(() => {
     const calculateHeight = () => {
@@ -26,6 +27,19 @@ export default function Navbar() {
     return () => window.removeEventListener('resize', calculateHeight);
   }, [loggedIn, username, location, isProfileDropdownOpen]);
 
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (profileRef.current && !profileRef.current.contains(event.target)) {
+        setIsProfileDropdownOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  useEffect(() => {
+    setIsProfileDropdownOpen(false);
+  }, [location]);
 
   const handleProfileClick = () => {
     setIsProfileDropdownOpen(!isProfileDropdownOpen);
@@ -95,17 +109,17 @@ export default function Navbar() {
           )}
 
           {!isLoading && loggedIn && (
-            <li style={{ position: "relative" }}>
-              <button onClick={handleProfileClick}>{username} ⌄</button>
-              {isProfileDropdownOpen && (
-                <div className="profile-dropdown">
-                  <Link to="/profile" onClick={handleProfileClick}>View Profile</Link>
-                  <Link to="/settings" onClick={handleProfileClick}> Settings </Link>
-                  <button onClick={handleLogout}>Logout</button>
-                
-                </div>
-              )}
-            </li>
+            <li ref={profileRef} style={{ position: "relative" }}>
+            <button onClick={handleProfileClick}>{username} ⌄</button>
+            {isProfileDropdownOpen && (
+              <div className="profile-dropdown">
+                {/* explicitly close instead of toggling */}
+                <Link to="/profile" onClick={() => setIsProfileDropdownOpen(false)}>View Profile</Link>
+                <Link to="/settings" onClick={() => setIsProfileDropdownOpen(false)}>Settings</Link>
+                <button onClick={handleLogout}>Logout</button>
+              </div>
+            )}
+          </li>
           )}
 
           {isLoading && (

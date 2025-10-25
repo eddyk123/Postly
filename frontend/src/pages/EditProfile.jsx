@@ -194,7 +194,7 @@ export default function EditProfile() {
         {preview ? (
           <img src={preview} alt="Preview" className="profile-photo" />
         ) : formData.profile_photo ? (
-          <img src={formData.profile_photo} alt="Profile" className="profile-photo" />
+          <img src={formData.profile_photo} alt="" className="profile-photo" />
         ) : (
           <div className="placeholder-photo">No Photo</div>
         )}
