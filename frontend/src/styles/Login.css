@@ -1,125 +1,211 @@
-/* Container for the entire login page content */
+/* Container and background */
 .login-container {
-    position: relative; /* ADD */
-    display: flex;
-    justify-content: center;  
-    align-items: center;      
-    min-height: 100vh;
-    font-family: Arial, sans-serif;
-  }
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 90vh;
+  font-family: 'Inter', sans-serif;
+  background-color: #f7f9f9;
+  overflow: hidden;
+}
 
-  .login-background {
-    position: absolute; 
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 0; 
-  }
+.login-background {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(-45deg, #ffffff, #f0f4f3, #e8f6f2, #ffffff);
+  background-size: 300% 300%;
+  animation: whiteWave 12s ease-in-out infinite;
+  z-index: 0;
+}
 
+@keyframes whiteWave {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Main layout */
+.login-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2.5rem;
+  width: 100%;
+  max-width: 1100px;
+  padding: 1.5rem 2rem;
+}
+
+/* LEFT SIDE (text + form) */
+.login-left {
+  flex: 0.9;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1rem;
+  
+}
+
+
+
+
+
+
+
+/* RIGHT SIDE (illustration) */
+.login-image {
+  flex: 1.1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.login-image img {
+  width: 85%;
+  height: auto;
+  max-height: 480px;
+  border-radius: 12px;
+  object-fit: contain;
+}
+
+/* Form styling */
+.login-form {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  padding: 1.75rem 2rem;
+  border-radius: 16px;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.12);
+  text-align: center;
+  max-width: 380px;
+}
+
+.login-form h2 {
+  font-size: 1.7rem;
+  font-weight: 700;
+  color: var(--theme-primary, #004d40);
+  margin-bottom: 2rem;
+}
+
+.form-group {
+  position: relative;
+  margin-bottom: 1rem;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-weight: 600;
+  color: var(--text-primary, #333);
+  font-size: 0.85rem;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 0.9rem;
+  border: 2px solid rgba(0, 77, 64, 0.1);
+  border-radius: 10px;
+  font-size: 1rem;
+  background: rgba(255, 255, 255, 0.8);
+  transition: all 0.3s ease;
+}
+
+.form-group input:focus {
+  outline: none;
+  border-color: var(--theme-accent, #009688);
+  box-shadow: 0 0 0 2px rgba(0, 150, 136, 0.15);
+}
+
+.login-password-toggle-icon {
+  position: absolute;
+  right: 12px;
+  top: 70%;
+  transform: translateY(-50%);
+  cursor: pointer;
+  color: #888;
+}
+
+/* Button */
+.login-form button {
+  width: 100%;
+  padding: 0.9rem;
+  background: linear-gradient(135deg, var(--theme-primary, #004d40), var(--theme-accent, #009688));
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-size: 1.05rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(0, 77, 64, 0.25);
+}
+
+.login-form button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  background: linear-gradient(135deg, var(--theme-accent, #009688), var(--theme-primary, #004d40));
+}
+
+.login-form button:disabled {
+  background-color: #ccc;
+  cursor: not-allowed;
+}
+
+/* Messages */
+.success-message, .error-message {
+  padding: 0.8rem;
+  border-radius: 10px;
+  text-align: center;
+  font-weight: 500;
+  max-width: 360px;
+  font-size: 0.9rem;
+}
+
+.success-message {
+  background: #4caf50;
+  color: white;
+}
+
+.error-message {
+  background: #e57373;
+  color: white;
+}
+
+/* Responsive */
+@media (max-width: 850px) {
   .login-content {
-    position: relative;
-    z-index: 1; 
-    display: flex;
     flex-direction: column;
+    text-align: center;
+    gap: 1.5rem;
+  }
+
+  .login-left {
     align-items: center;
   }
-  
-  
-  /* Styles for the main form card/box */
-  .login-form {
-    background-color: rgba(255, 255, 255, 0.9);
-    padding: 40px;
-    border-radius: 12px;
-    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.2);
-    width: 100%;
-    max-width: 400px; /* Limits the form's width on larger screens */
-    text-align: center;
-    backdrop-filter: blur(8px);
-  }
-  
-  /* Styling for the heading */
-  .login-form h2 {
-    color: #004d40;
-    margin-bottom: 24px;
-    font-weight: 700;
-  }
-  
-  /* Grouping for each label and input field */
-  .form-group {
-    margin-bottom: 20px;
-    text-align: left;
-  }
-  
-  .form-group label {
-    display: block; /* Makes the label a block element for better spacing */
-    margin-bottom: 8px;
-    font-weight: bold;
-    color: #555;
-  }
-  
-  /* Styling for input fields */
-  .form-group input {
-    width: 100%;
-    padding: 12px;
-    border: 1px solid #ddd;
-    border-radius: 4px;
-    box-sizing: border-box; /* Ensures padding doesn't affect the width */
-    font-size: 16px;
-    transition: border-color 0.3s;
-  }
-  
-  .form-group input:focus {
-    outline: none;
-    border-color: #00796b; 
-  }
-  
-  /* Styling for the submit button */
-  .login-form button {
-    width: 100%;
-    padding: 12px;
-    background-color: #00796b;
-    color: white;
-    border: none;
-    border-radius: 4px;
-    font-size: 18px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: background-color 0.3s, transform 0.2s;
-  }
-  
-  .login-form button:hover {
-    background-color: #004d40;
-    transform: translateY(-2px); /* Slight lift effect on hover */
-  }
-  
-  .login-form button:disabled {
-    background-color: #cccccc;
-    cursor: not-allowed;
-  }
-  
-  /* Styles for the success and error messages */
-  .success-message {
-    position: absolute;
-    color: #28a745;
-    background-color: #d4edda;
-    border: 1px solid #c3e6cb;
-    padding: 10px;
-    border-radius: 4px;
-    margin-bottom: 15px;
-    text-align: center;
-  }
-  
-  .login-container .error-message {
-    position: absolute;
-    color: #dc3545;
-    background-color: #f8d7da;
-    border: 1px solid #f5c6cb;
-    padding: 10px;
-    border-radius: 4px;
-    margin-bottom: 15px;
-    text-align: center;
-    top: 77px;
-  }
 
+ 
+
+  .login-image img {
+    width: 75%;
+    max-height: 300px;
+  }
+}
+
+.login-footer {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(0, 77, 64, 0.1);
   
+}
+.register-link {
+  color: var(--theme-accent);
+  text-decoration: none;
+  font-weight: 600;
+  transition: color 0.3s ease;
+}
+
+.register-link:hover {
+  color: var(--theme-primary);
+  text-decoration: underline;
+}
