@@ -1,4 +1,5 @@
 .profile-container {
+  position: relative;
   max-width: 500px;
   margin: 40px auto;
   padding: 30px 25px;
@@ -6,6 +7,7 @@
   box-shadow: 0 3px 10px rgba(0,0,0,0.1);
   background-color: #fff;
   font-family: "Segoe UI", sans-serif;
+  z-index: 1;
   }
   
   .profile-container h1 {
@@ -52,6 +54,7 @@
   display: block;
   margin: 10px auto 5px;
   text-align: center;
+
   }
   
   .file-info {
@@ -94,25 +97,48 @@
   }
   
   /* Submit button */
-  .save-btn {
+  /* Save Changes button */
+.save-btn {
   margin-top: 25px;
   width: 100%;
   padding: 12px;
-  background-color: #4CAF50;
+  background: linear-gradient(135deg, #004d40, #009688);
   color: white;
   border: none;
   border-radius: 8px;
   cursor: pointer;
-  font-size: 16px;
+  font-size: 19px;
   font-weight: 600;
   transition: all 0.3s ease;
-  }
-  
-  .save-btn:hover {
-  background-color: #45a049;
+}
+
+.save-btn:hover {
+  background: linear-gradient(135deg, #009688, #004d40);
   transform: translateY(-1px);
-  }
-  
+}
+
+/* Change Password toggle button */
+.toggle-password {
+  width: 100%;
+  padding: 12px;
+  margin-top: 15px;
+  background: transparent;
+  color: #004d40;
+  border: 2px solid #009688;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 19px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.toggle-password:hover {
+  background: #009688;
+  color: white;
+  transform: translateY(-1px);
+}
+
+
   /* Success & error messages */
   .success-message, .error-message {
   position: fixed;
@@ -175,4 +201,30 @@
     color: #4caf50;
   }
   
+
+  .change-photo-btn {
+    text-align: center;
+    display: inline-block;
+    margin-top: 10px;
+    padding: 10px 20px;
+    background: linear-gradient(135deg, #004d40, #009688);
+    color: white !important;
+   
+    font-weight: 600;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
   
+  .change-photo-btn:hover {
+    background: linear-gradient(135deg, #009688, #004d40);
+  }
+
+  .profile-background {
+    position: fixed;
+    inset: 0;              /* top:0; bottom:0; left:0; right:0; */
+    background: linear-gradient(-45deg, #ffffff, #f0f4f3, #e8f6f2, #ffffff);
+    background-size: 300% 300%;
+    animation: whiteWave 12s ease-in-out infinite;
+    z-index: 0;            /* behind content */
+  }
