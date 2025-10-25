@@ -29,14 +29,15 @@
 
 .taskform-container {
   background-color: transparent;
-  padding: 0;
-  min-height: 0;
+  padding: 40px; /* top/bottom spacing */
+  min-height: 100vh; /* fill full screen height */
   display: flex;
-  justify-content: center; /* horizontal centering */
-  align-items: center;     /* vertical centering */
+  justify-content: center;
+  align-items: flex-start; /* align top */
   width: 100%;
-  height: 100%; 
-  margin: 40px auto; 
+  margin: 0 auto;
+  overflow-y: visible; /* allow scrolling if form is tall */
+  box-sizing: border-box;
 }
 
 .taskform-card {

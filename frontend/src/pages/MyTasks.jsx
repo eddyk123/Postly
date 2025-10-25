@@ -5,8 +5,8 @@ import TaskDetail from "../components/TaskDetail";
 import TaskForm from "../components/TaskForm";
 import { AuthContext } from "./AuthContext";
 import LiquidEther from "../components/LiquidEther";
-import "../styles/BrowseTasks.css"; // Reuse base layout + background
-import "../styles/MyTasks.css"; // Only for MyTasks-specific styling
+import "../styles/BrowseTasks.css";
+import "../styles/MyTasks.css";
 
 export default function MyTasks() {
   const [myTasks, setMyTasks] = useState([]);
@@ -54,7 +54,7 @@ export default function MyTasks() {
     try {
       const token = localStorage.getItem("accessToken");
       const config = { headers: { Authorization: `Bearer ${token}` } };
-
+      console.log(formData);
       const response = await axios.put(
         `http://127.0.0.1:8000/api/my-tasks/${selectedTask.id}/`,
         {
@@ -62,7 +62,7 @@ export default function MyTasks() {
           description: formData.description,
           budget: parseFloat(formData.budget),
           due_date: date || null,
-          tags: formData.tag,
+          tag_ids: formData.tags?.map((t) => t.id) || [],
           location: locationData?.location || null,
           latitude: locationData?.latitude || null,
           longitude: locationData?.longitude || null,
