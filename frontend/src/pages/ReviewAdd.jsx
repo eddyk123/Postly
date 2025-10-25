@@ -61,7 +61,7 @@ export default function ReviewAdd() {
         setMsg(err.response.data.detail);
       } else {
         setMsg(
-          "Failed to submit review: please confirm you are logged in and the backend is running."
+          "You can't submit a review for yourself."
         );
       }
     } finally {
