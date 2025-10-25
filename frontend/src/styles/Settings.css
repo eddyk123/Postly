@@ -1,0 +1,86 @@
+
+.settings-page {
+    position: relative;    /* parent for background positioning */
+    min-height: 100vh;     /* full viewport height */
+    overflow: hidden;      /* prevent background overflow */
+  }
+
+
+
+.account-background {
+    position: fixed;
+    inset: 0;              /* top:0; bottom:0; left:0; right:0; */
+    background: linear-gradient(-45deg, #ffffff, #f0f4f3, #e8f6f2, #ffffff);
+    background-size: 300% 300%;
+    animation: whiteWave 12s ease-in-out infinite;
+    z-index: 0;            /* behind content */
+  }
+
+
+
+.settings-container {
+    position: relative; 
+    max-width: 700px;
+    margin: 50px auto;
+    padding: 20px;
+    font-family: "Segoe UI", sans-serif;
+    z-index: 1;
+  }
+  
+  .settings-container h1 {
+    text-align: center;
+    font-size: 2rem;
+    margin-bottom: 30px;
+    color: #333;
+  }
+  
+  .card {
+    background: #fff;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    margin-bottom: 20px;
+  }
+  
+  .card h2 {
+    margin-bottom: 15px;
+    color: #444;
+    font-size: 1.3rem;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 5px;
+  }
+  
+  .card p {
+    margin-bottom: 8px;
+    color: #555;
+  }
+  
+  .danger-zone {
+    background: #fff0f0;
+    border: 1px solid #f5c6cb;
+    text-align: center; /* optional, fallback */
+    padding: 30px 20px;
+    border-radius: 12px;
+  
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px; /* space between text and button */
+  }
+  
+  .delete-button{
+  background: #d9534f;
+  color: #fff;
+  padding: 12px 24px;
+  font-size: 1rem;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.delete-button:hover {
+  background: #c9302c;
+  transform: translateY(-1px);
+}
