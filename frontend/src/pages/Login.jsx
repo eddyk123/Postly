@@ -72,16 +72,13 @@ export default function Login() {
       <div className="login-content">
         {/* LEFT SIDE */}
         <div className="login-left">
-          <div className="image-accompanying-text">
-            <h3>Sign in to access Postly</h3>
-           
-          </div>
+         
 
           {error && <p className="error-message">{error}</p>}
           {successMessage && <p className="success-message">{successMessage}</p>}
 
           <div className="login-form">
-            <h2>Login</h2>
+            <h2>Sign in to access Postly</h2>
             <form onSubmit={handleSubmit}>
               <div className="form-group">
                 <label>Email</label>
@@ -112,6 +109,9 @@ export default function Login() {
               <button type="submit" disabled={isLoading}>
                 {isLoading ? "Logging in..." : "Login"}
               </button>
+              <div className="login-footer">
+              <p>Do not have have an account? <a href="/register" className="register-link">Sign up</a></p>
+            </div>
             </form>
           </div>
         </div>
