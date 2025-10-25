@@ -31,7 +31,7 @@ export default function Home() {
 
       <div className="home-content">
         <h1 className="home-title">
-          {loggedIn ? `Welcome, ${user?.username}` : "Welcome to Get Name"}
+          {loggedIn ? `Welcome, ${user?.username}` : "Welcome to Postly"}
         </h1>
         <p className="home-subtitle">
           The best place to get your tasks done and find the right people to do them.
