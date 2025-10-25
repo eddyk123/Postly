@@ -35,7 +35,7 @@ nav a:hover {
 }
 
 
-nav button, .login-button {
+nav button {
   background-color: var(--theme-secondary) !important; 
   color: var(--theme-primary) !important; 
   border: none;

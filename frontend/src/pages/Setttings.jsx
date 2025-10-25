@@ -61,7 +61,6 @@ export default function Settings() {
       <div className="card">
         <h2>Help & Support</h2>
         <p>Need assistance? We're here to help!</p>
-        <p>Knowledge Base / FAQ: <em>Placeholder link to a dedicated support page.</em></p>
         <p>Contact Us: <em>postly@gmail.com</em></p>
        
       </div>
