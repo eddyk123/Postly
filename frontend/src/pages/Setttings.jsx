@@ -52,11 +52,18 @@ export default function Settings() {
         <p><strong>Phone:</strong> {user?.phone_number || "Not set"}</p>
       </div>
 
-      {/* Preferences Placeholder */}
       <div className="card">
-        <h2>Preferences</h2>
-        <p>Notification Settings: <em>Placeholder toggle switches</em></p>
-        <p>Theme: <em>Placeholder select dropdown</em></p>
+        <h2>Password</h2>
+        <p>Password Management: <a href="/profile" className="change-password">Go change password</a></p>
+     
+      </div>
+
+      <div className="card">
+        <h2>Help & Support</h2>
+        <p>Need assistance? We're here to help!</p>
+        <p>Knowledge Base / FAQ: <em>Placeholder link to a dedicated support page.</em></p>
+        <p>Contact Us: <em>postly@gmail.com</em></p>
+       
       </div>
 
      

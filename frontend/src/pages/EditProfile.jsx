@@ -179,153 +179,138 @@ export default function EditProfile() {
   }
 
   return (
+    <div>
+    <div className="profile-background"></div> 
     <div className="profile-container">
-      <h1>Edit Profile</h1>
+      
+  <h1>Edit Profile</h1>
 
-      {successMessage && <p className="success-message">{successMessage}</p>}
-      {errorMessage && <p className="error-message">{errorMessage}</p>}
+  {successMessage && <div className="toast success-message">{successMessage}</div>}
+  {errorMessage && <div className="toast error-message">{errorMessage}</div>}
 
-      <form onSubmit={handleSubmit} className="profile-form grid-layout">
-        {/* Left column: photo */}
-        <div className="left-col">
-          <div className="photo-section">
-            {preview ? (
-              <img src={preview} alt="Preview" className="profile-photo" />
-            ) : formData.profile_photo ? (
-              <img
-                src={formData.profile_photo}
-                alt=""
-                className="profile-photo"
-              />
-            ) : (
-              <div className="placeholder-photo">No Photo</div>
-            )}
-
-            <label className="file-label" htmlFor="profile-photo-input">
-              Change photo
-            </label>
-            <input
-              id="profile-photo-input"
-              className="file-input"
-              type="file"
-              name="profile_photo"
-              accept="image/*"
-              onChange={handleChange}
-            />
-            {formData.profile_photo instanceof File && (
-              <p className="file-info">New: {formData.profile_photo.name}</p>
-            )}
-          </div>
-        </div>
-
-        {/* Right column: inputs */}
-        <div className="right-col">
-          <div className="row two-col">
-            <div className="field">
-              <label>Username *</label>
-              <input
-                type="text"
-                name="username"
-                value={formData.username}
-                onChange={handleChange}
-                placeholder="Username"
-                required
-              />
-            </div>
-
-            <div className="field">
-              <label>Email *</label>
-              <input
-                type="email"
-                name="email"
-                value={formData.email}
-                onChange={handleChange}
-                placeholder="Email"
-                required
-              />
-            </div>
-          </div>
-
-          <div className="row">
-            <div className="field">
-              <label>Phone Number *</label>
-              <input
-                type="tel"
-                name="phone_number"
-                value={formData.phone_number}
-                onChange={handleChange}
-                placeholder="0123456789"
-                pattern="[0-9]{10}"
-                required
-              />
-            </div>
-          </div>
-
-          <hr />
-
-          <div className="row password-row">
-            <button
-              type="button"
-              className="toggle-password"
-              onClick={() => setShowPasswordSection((s) => !s)}
-            >
-              {showPasswordSection ? "Hide password fields" : "Change password"}
-            </button>
-          </div>
-
-          {showPasswordSection && (
-          <div className="row two-col">
-            {/* New Password */}
-            <div className="field password-field">
-              <label>New Password</label>
-              <div className="password-input-wrapper">
-                <input
-                  type={showPasswordInput ? "text" : "password"}
-                  name="password"
-                  value={formData.password}
-                  onChange={handleChange}
-                  placeholder="New password"
-                />
-                <span
-                  className="password-toggle-icon"
-                  onClick={() => setShowPasswordInput((s) => !s)}
-                >
-                  {showPasswordInput ? <FaEyeSlash /> : <FaEye />}
-                </span>
-              </div>
-            </div>
-
-            {/* Confirm Password */}
-            <div className="field password-field">
-              <label>Confirm</label>
-              <div className="password-input-wrapper">
-                <input
-                  type={showPasswordInput ? "text" : "password"}
-                  name="password_confirm"
-                  value={formData.password_confirm}
-                  onChange={handleChange}
-                  placeholder="Confirm password"
-                />
-                <span
-                  className="password-toggle-icon"
-                  onClick={() => setShowPasswordInput((s) => !s)}
-                >
-                  {showPasswordInput ? <FaEyeSlash /> : <FaEye />}
-                </span>
-              </div>
-            </div>
-          </div>
+  <form onSubmit={handleSubmit} className="profile-form">
+    <div className="form-left">
+      <div className="photo-card">
+        {preview ? (
+          <img src={preview} alt="Preview" className="profile-photo" />
+        ) : formData.profile_photo ? (
+          <img src={formData.profile_photo} alt="Profile" className="profile-photo" />
+        ) : (
+          <div className="placeholder-photo">No Photo</div>
         )}
 
+        
+        <input
+          type="file"
+          id="profile-photo-input"
+          name="profile_photo"
+          accept="image/*"
+          onChange={handleChange}
+          className= "hidden-file-input"
+          style={{ display: "none" }}
 
+        />
+         <label htmlFor="profile-photo-input" className="change-photo-btn">
+          Change Photo
+        </label>
+        {formData.profile_photo instanceof File && (
+          <p className="file-info">{formData.profile_photo.name}</p>
+        )}
+      </div>
+    </div>
 
-          <div className="row">
-            <button type="submit" className="save-btn">
-              Save Changes
-            </button>
+    <div className="form-right">
+      <div className="form-group">
+        <label>Username *</label>
+        <input
+          type="text"
+          name="username"
+          value={formData.username}
+          onChange={handleChange}
+          required
+        />
+      </div>
+
+      <div className="form-group">
+        <label>Email *</label>
+        <input
+          type="email"
+          name="email"
+          value={formData.email}
+          onChange={handleChange}
+          required
+        />
+      </div>
+
+      <div className="form-group">
+        <label>Phone Number *</label>
+        <input
+          type="tel"
+          name="phone_number"
+          value={formData.phone_number}
+          onChange={handleChange}
+          pattern="[0-9]{10}"
+          required
+        />
+      </div>
+
+      <hr />
+
+      <button
+        type="button"
+        className="toggle-password"
+        onClick={() => setShowPasswordSection((s) => !s)}
+      >
+        {showPasswordSection ? "Hide Password" : "Change Password"}
+      </button>
+
+      {showPasswordSection && (
+        <div className="password-group">
+          <div className="field">
+            <label>New Password</label>
+            <div className="password-input-wrapper">
+              <input
+                type={showPasswordInput ? "text" : "password"}
+                name="password"
+                value={formData.password}
+                onChange={handleChange}
+              />
+              <span
+                className="password-toggle-icon"
+                onClick={() => setShowPasswordInput((s) => !s)}
+              >
+                {showPasswordInput ? <FaEyeSlash /> : <FaEye />}
+              </span>
+            </div>
+          </div>
+
+          <div className="field">
+            <label>Confirm Password</label>
+            <div className="password-input-wrapper">
+              <input
+                type={showPasswordInput ? "text" : "password"}
+                name="password_confirm"
+                value={formData.password_confirm}
+                onChange={handleChange}
+              />
+              <span
+                className="password-toggle-icon"
+                onClick={() => setShowPasswordInput((s) => !s)}
+              >
+                {showPasswordInput ? <FaEyeSlash /> : <FaEye />}
+              </span>
+            </div>
           </div>
         </div>
-      </form>
+      )}
+
+      <button type="submit" className="save-btn">
+        Save Changes
+      </button>
     </div>
+  </form>
+</div>
+</div>
+
   );
 }

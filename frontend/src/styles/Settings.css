@@ -84,3 +84,17 @@
   background: #c9302c;
   transform: translateY(-1px);
 }
+
+
+
+.change-password{
+    color: var(--theme-accent);
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.3s ease;
+  }
+  
+.change-password:hover {
+    color: var(--theme-primary);
+    text-decoration: underline;
+  }
