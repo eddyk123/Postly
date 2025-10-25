@@ -12,7 +12,7 @@ export default function EditProfile() {
   const { loggedIn, token, isLoading } = useContext(AuthContext);
   const [successMessage, setSuccessMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
-  const {username, setUsername} = useContext(AuthContext);
+  const {username, setUsername, user, setUser} = useContext(AuthContext);
 
 
   const [formData, setFormData] = useState({
@@ -152,6 +152,10 @@ export default function EditProfile() {
       setPreview(null);
       setShowPasswordSection(false);
       setUsername(response.data.username);
+      setUser((prev) => ({
+        ...prev,
+        ...response.data,
+      }));
     } catch (error) {
       console.error("Update failed:", error);
       if (error.response && error.response.data) {
