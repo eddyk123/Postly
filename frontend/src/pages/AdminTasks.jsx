@@ -45,7 +45,7 @@ export default function AdminTasks() {
       <h2>Tasks management</h2>
 
       <div className="tool-row">
-        <input className="ipt" placeholder="Search task title/desc/category" value={q} onChange={e=>setQ(e.target.value)} />
+        <input className="ipt" placeholder="Search task title/desc/poster" value={q} onChange={e=>setQ(e.target.value)} />
         <button className="admin-btn admin-btn--accent" onClick={load}>Search</button>
       </div>
 
@@ -53,13 +53,13 @@ export default function AdminTasks() {
 
       <div className="table table-tasks">
         <div className="tr th">
-          <div>Title</div><div>Description</div><div>Category</div><div>Budget</div><div>Status</div><div>Actions</div>
+          <div>Title</div><div>Description</div><div>Poster (UserID)</div><div>Budget</div><div>Status</div><div>Actions</div>
         </div>
         {items.map(j => (
           <div className="tr" key={j.id}>
             <div className="ellipsis">{j.title || "-"}</div>
             <div className="ellipsis">{j.description || "-"}</div>
-            <div>{j.category || "-"}</div>
+            <div>{j.poster ?? "-"}</div>
             <div>{j.budget ?? "-"}</div>
             <div>{(j.is_approved ? "Approved" : (j.status || "Pending"))}</div>
             <div className="row">
