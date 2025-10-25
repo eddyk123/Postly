@@ -55,14 +55,14 @@
 .form-group select:focus,
 .form-group textarea:focus {
   outline: none;
-  border-color: #007bff;
+  border-color: #00796b;
 }
 
 button,
 .submit-button {
   width: 100%;
   padding: 12px;
-  background-color: #007bff;
+  background-color: #00796b;
   color: white;
   border: none;
   border-radius: 4px;
@@ -74,7 +74,7 @@ button,
 
 button:hover,
 .submit-button:hover {
-  background-color: #0056b3;
+  background-color: #004d40;
   transform: translateY(-2px);
 }
 
@@ -117,7 +117,7 @@ button:disabled,
 }
 
 .upload-btn {
-  background: #0077ff;
+  background: #00796b;
   color: white;
   padding: 8px 16px;
   border: none;
@@ -130,7 +130,7 @@ button:disabled,
 }
 
 .upload-btn:hover {
-  background: #005fcc;
+  background: #004d40;
 }
 
 .attachments-preview {
@@ -147,6 +147,7 @@ button:disabled,
   text-align: center;
   max-width: 120px;
   word-break: break-word;
+  position: relative;
 }
 
 .attachment-thumbnail {
@@ -168,20 +169,24 @@ button:disabled,
   color: #555;
 }
 
-.delete-btn {
+.file-delete-btn {
   position: absolute;
   top: -6px;
   right: -6px;
-  background: red;
+  background: #00796b;
   color: white;
   border: none;
   border-radius: 50%;
-  width: 20px;
-  height: 20px;
-  cursor: pointer;
+  width: 22px;          /* slightly bigger for readability */
+  height: 22px;
   font-weight: bold;
-  line-height: 18px;
+  font-size: 16px;
+  display: flex;
+  justify-content: center;
+  align-items: center;   /* vertical centering */
   padding: 0;
+  z-index: 2;
+  line-height: normal;   /* reset line-height */
 }
 
 .tag-select-container {
@@ -217,7 +222,7 @@ button:disabled,
 
 .tag-select-input:focus {
   outline: none;
-  border-color: #007bff;
+  border-color: #00796b;
 }
 
 .tag-select-dropdown {
@@ -249,4 +254,5 @@ button:disabled,
 .tag-option input[type="checkbox"] {
   margin-right: 8px;
   cursor: pointer;
+  accent-color: #00796b;
 }

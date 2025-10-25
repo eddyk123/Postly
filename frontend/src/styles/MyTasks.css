@@ -1,13 +1,61 @@
-/* Container for the whole page */
-.my-tasks-container {
+/* Wrapper for task detail content and buttons */
+.my-task-detail-wrapper {
   display: flex;
-  height: calc(100vh - var(--navbar-height, 64px));
+  flex-direction: column;
+  height: 100%;
 }
 
-/* Task list header */
-.task-list-column h2 {
-  margin: 0;
-  font-size: 1.5rem;
-  color: #333;
-  padding: 10px 15px;
+/* Scrollable TaskDetail content */
+.task-detail-scroll {
+  flex: 1;           /* take all available space */
+  overflow-y: auto;  /* scroll if content is long */
+}
+
+/* Buttons row at the bottom, centered horizontally */
+.my-task-buttons {
+  display: flex;
+  justify-content: center; /* center buttons horizontally */
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
+  flex-shrink: 0;           /* do not stretch */
+  width: auto;              /* avoid 100% width from parent rule */
+}
+
+/* Individual buttons */
+.my-task-buttons button {
+  max-width: 120px; /* optional consistent button size */
+}
+
+.my-task-buttons .task-edit-btn {
+  background-color: var(--theme-primary, #00796b);
+  color: white;
+}
+
+.my-task-buttons .task-delete-btn {
+  background-color: #e74c3c;
+  color: white;
+}
+
+.my-task-buttons .task-complete-btn {
+  background-color: #00796b;
+  color: white;
+}
+
+.my-task-buttons button:hover:not(:disabled) {
+  opacity: 0.9;
+  transform: translateY(-2px);
+}
+
+.my-task-buttons button:disabled {
+  background-color: #cccccc;
+  cursor: not-allowed;
+}
+
+.centered-task-form {
+  display: flex;
+  justify-content: center;
+  height: 100%;
+  width: 100%;
+  transform: translateX(-40px);
 }
