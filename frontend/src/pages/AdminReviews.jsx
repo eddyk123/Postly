@@ -21,7 +21,7 @@ export default function AdminReviews() {
     setErr("");
     try {
       const p = new URLSearchParams();
-      // if (q) p.append("q", q);
+      if (q) p.append("q", q.trim());
       if (status !== "all") p.append("status", status);
 
       const { data } = await axios.get(

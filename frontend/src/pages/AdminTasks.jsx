@@ -19,7 +19,8 @@ export default function AdminTasks() {
   const load = async () => {
     setErr("");
     try {
-      const p = new URLSearchParams(); if (q) p.append("q", q);
+      const p = new URLSearchParams();
+      if (q.trim()) p.append("q", q.trim());
       const { data } = await axios.get(
         `http://127.0.0.1:8000/api/admin/tasks/${p.toString() ? "?" + p.toString() : ""}`,
         authConfig()
