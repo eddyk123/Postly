@@ -59,6 +59,9 @@ Run the backend. Go to http://127.0.0.1:8000/admin in your browser.
 Email: `admin@gmail.com`. 
 Password: `test`
 
+## Known Issues
+- The button to mark an assigned task as completed by the poster does not work.
+
 ## API Documentation
 
 ### 1. Authentication & User Management
