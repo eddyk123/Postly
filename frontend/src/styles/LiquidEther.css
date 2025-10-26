@@ -1,3 +1,7 @@
+/**
+ * The following CSS is not original and has been sourced from the internet.
+ * This stylesheet is a direct copy from: https://www.reactbits.dev/backgrounds/liquid-ether
+ */
 .liquid-ether-container {
     position: relative;
     overflow: hidden;
@@ -5,4 +9,3 @@
     height: 100%;
     touch-action: none;
   }
-  
