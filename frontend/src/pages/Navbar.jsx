@@ -6,7 +6,7 @@ import axios from "axios";
 
 
 export default function Navbar() {
-  const { loggedIn, username, logout, isLoading } = useContext(AuthContext);
+  const { loggedIn, username, logout, isLoading, isSuperUser } = useContext(AuthContext);
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
   const location = useLocation();
 
@@ -92,13 +92,13 @@ export default function Navbar() {
           <li>
             <NavLink to="/reviews">Reviews</NavLink>
           </li>
-          <li>
-            <NavLink to="/admin">Admin</NavLink>
-          </li>
-            </>
-          )}
-          
-          
+
+          {isSuperUser && (
+                <li>
+                  <NavLink to="/admin/panel">Admin</NavLink>
+                </li>
+              )}
+
         </ul>
 
         <ul className="nav-right">

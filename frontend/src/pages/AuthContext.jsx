@@ -10,6 +10,7 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState("");
   const [isLoading, setIsLoading] = useState(true);
+  const [isSuperUser, setIsSuperUser] = useState(false);
 
   // persist refresh state between renders
   const refreshingPromiseRef = useRef(null);
@@ -95,6 +96,7 @@ export const AuthProvider = ({ children }) => {
     setLoggedIn(true);
     setUsername(userData.username);
     setUser(userData);
+    setIsSuperUser(userData.is_superuser);
     setIsLoading(false);
   };
 
@@ -129,6 +131,7 @@ export const AuthProvider = ({ children }) => {
         setUser(response.data);
         setUsername(response.data.username);
         setLoggedIn(true);
+        setIsSuperUser(response.data.is_superuser);
         setToken(validToken);
       } catch (err) {
         console.error("Failed to fetch user:", err.response?.data || err.message);
@@ -256,6 +259,7 @@ export const AuthProvider = ({ children }) => {
         setLoggedIn,
         setUser,
         user,
+        isSuperUser,
         token,
         isLoading,
         login,

@@ -13,7 +13,7 @@ LOCKOUT_MINUTES = 3
 class CustomUserSerializer(serializers.ModelSerializer):
     class Meta:
         model = CustomUser
-        fields = ("id", "username", "email", "phone_number", "profile_photo")
+        fields = ("id", "username", "email", "phone_number", "profile_photo", "is_superuser")
 
 class UserRegistrationSerializer(serializers.ModelSerializer):
     password1 = serializers.CharField(write_only = True)
