@@ -4,7 +4,6 @@ import "../styles/Navbar.css";
 import { AuthContext } from "./AuthContext";
 import axios from "axios";
 
-
 export default function Navbar() {
   const { loggedIn, username, logout, isLoading, isSuperUser } = useContext(AuthContext);
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
@@ -19,10 +18,9 @@ export default function Navbar() {
         const height = navRef.current.offsetHeight;
         document.documentElement.style.setProperty('--navbar-height', `${height}px`);
       }
-    }
+    };
     calculateHeight();
 
-    // also on window resize
     window.addEventListener('resize', calculateHeight);
     return () => window.removeEventListener('resize', calculateHeight);
   }, [loggedIn, username, location, isProfileDropdownOpen]);
@@ -61,7 +59,6 @@ export default function Navbar() {
     } catch (error) {
       console.error("Failed to logout", error.response?.data || error.message);
     } finally {
-      // Use the logout function from context
       logout();
       setIsProfileDropdownOpen(false);
     }
@@ -83,22 +80,23 @@ export default function Navbar() {
 
           {loggedIn && (
             <>
-            <li>
-            <NavLink to="/my-tasks">My Tasks</NavLink>
-          </li>
-          <li>
-            <NavLink to="/contracts">My Contracts</NavLink>
-          </li>
-          <li>
-            <NavLink to="/reviews">Reviews</NavLink>
-          </li>
+              <li>
+                <NavLink to="/my-tasks">My Tasks</NavLink>
+              </li>
+              <li>
+                <NavLink to="/contracts">My Contracts</NavLink>
+              </li>
+              <li>
+                <NavLink to="/reviews">Reviews</NavLink>
+              </li>
 
-          {isSuperUser && (
+              {isSuperUser && (
                 <li>
                   <NavLink to="/admin/panel">Admin</NavLink>
                 </li>
               )}
-
+            </>
+          )}
         </ul>
 
         <ul className="nav-right">
@@ -117,16 +115,15 @@ export default function Navbar() {
 
           {!isLoading && loggedIn && (
             <li ref={profileRef} style={{ position: "relative" }}>
-            <button onClick={handleProfileClick}>{username} ⌄</button>
-            {isProfileDropdownOpen && (
-              <div className="profile-dropdown">
-                {/* explicitly close instead of toggling */}
-                <Link to="/profile" onClick={() => setIsProfileDropdownOpen(false)}>View Profile</Link>
-                <Link to="/settings" onClick={() => setIsProfileDropdownOpen(false)}>Settings</Link>
-                <button onClick={handleLogout}>Logout</button>
-              </div>
-            )}
-          </li>
+              <button onClick={handleProfileClick}>{username} ⌄</button>
+              {isProfileDropdownOpen && (
+                <div className="profile-dropdown">
+                  <Link to="/profile" onClick={() => setIsProfileDropdownOpen(false)}>View Profile</Link>
+                  <Link to="/settings" onClick={() => setIsProfileDropdownOpen(false)}>Settings</Link>
+                  <button onClick={handleLogout}>Logout</button>
+                </div>
+              )}
+            </li>
           )}
 
           {isLoading && (
@@ -137,7 +134,6 @@ export default function Navbar() {
         </ul>
       </nav>
 
-      
       <main>
         <Outlet />
       </main>
