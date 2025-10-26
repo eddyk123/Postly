@@ -92,12 +92,12 @@
 }
 
 .search-btn {
-  background-color: #007bff;
+  background-color: var(--theme-primary);
   color: white;
 }
 
 .search-btn:hover {
-  background-color: #0056b3;
+  background-color: var(--theme-accent);
   transform: translateY(-1px);
 }
 

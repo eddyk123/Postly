@@ -74,14 +74,14 @@ export default function AdminUsers() {
 
       <div className="tool-row">
         <input className="ipt" placeholder="Search by id/username/email" value={q} onChange={e=>setQ(e.target.value)} />
-        <button className="btn" onClick={load}>Search</button>
+        <button className="admin-btn admin-btn--accent" onClick={load}>Search</button>
         <div style={{flex:1}} />
-        <button className="btn secondary" onClick={exportCSV}>Export</button>
+        <button className="admin-btn admin-btn--accent" onClick={exportCSV}>Export</button>
       </div>
 
       {err && <div className="alert error">{err}</div>}
 
-      <div className="table">
+      <div className="table table-users">
         <div className="tr th">
           <div>User ID</div><div>Username</div><div>Email</div>
           <div>Given</div><div>Received</div><div>Status</div><div>Actions</div>
@@ -96,8 +96,8 @@ export default function AdminUsers() {
             <div>{u.reviews_received}</div>
             <div>{u.is_active ? "Normal" : "Disabled"}</div>
             <div className="row">
-              <button className="btn" onClick={()=>toggleActive(u)}>{u.is_active ? "Disable" : "Enable"}</button>
-              <button className="btn danger" onClick={()=>forceLogout(u)}>Logout</button>
+              <button className="admin-btn admin-btn--blue" onClick={()=>toggleActive(u)}>{u.is_active ? "Disable" : "Enable"}</button>
+              <button className="admin-btn admin-btn--neutral" onClick={()=>forceLogout(u)}>Logout</button>
             </div>
           </div>
         ))}

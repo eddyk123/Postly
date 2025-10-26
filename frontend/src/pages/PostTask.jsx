@@ -20,12 +20,12 @@ export default function PostTask() {
       description: formData.description,
       budget: parseFloat(formData.budget),
       due_date: date || null,
-      tags: formData.tag,
+      tag_ids: formData.tag_ids,
       location: locationData?.location || null,
       latitude: locationData?.latitude || null,
       longitude: locationData?.longitude || null,
     }, config);
-
+    
     const taskId = taskRes.data.id;
 
     if (files.length > 0) {

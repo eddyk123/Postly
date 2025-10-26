@@ -81,7 +81,7 @@ function AttachmentInput({ files = [], setFiles, existingFiles = [], setExisting
             ) : (
               <div className="file-icon">📄</div>
             )}
-            <button className="delete-btn" onClick={() => handleDeleteExisting(fileObj)}>×</button>
+            <button className="file-delete-btn" onClick={() => handleDeleteExisting(fileObj)}>×</button>
           </div>
         ))}
 
@@ -93,7 +93,7 @@ function AttachmentInput({ files = [], setFiles, existingFiles = [], setExisting
             ) : (
               <div className="file-icon">📄</div>
             )}
-            <button className="delete-btn" onClick={() => handleDeleteNew(index)}>×</button>
+            <button className="file-delete-btn" onClick={() => handleDeleteNew(index)}>×</button>
           </div>
         ))}
       </div>

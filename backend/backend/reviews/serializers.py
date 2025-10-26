@@ -35,6 +35,9 @@ class ReviewSerializer(serializers.ModelSerializer):
         }
 
     def validate(self, attrs):
+        if self.instance:
+            return attrs
+
         username = attrs.pop("reviewee_username", None)
         reviewee = attrs.get("reviewee")
 

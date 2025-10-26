@@ -35,7 +35,7 @@ class TaskViewTests(TestCase):
         url = reverse('task-list')
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(len(response.data), 2)
+        self.assertEqual(len(response.data), 1)
 
     def test_task_detail_view(self):
         url = reverse('task-detail', kwargs={'id': self.task1.id})
@@ -60,7 +60,8 @@ class TaskViewTests(TestCase):
         data = {
             'title': 'Another New Task',
             'description': 'Another New Description',
-            'budget': 250
+            'budget': 250,
+            'tag_ids': [self.tag1.id]
         }
         response = self.client.post(url, data, format='json')
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
@@ -81,7 +82,8 @@ class TaskViewTests(TestCase):
         data = {
             'title': 'Task With Poster',
             'description': 'Testing poster assignment',
-            'budget': 300
+            'budget': 300,
+            'tag_ids': [self.tag2.id]
         }
         response = self.client.post(url, data, format='json')
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)

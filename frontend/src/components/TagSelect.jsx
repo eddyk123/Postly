@@ -7,6 +7,7 @@ function TagSelect({ formData, setFormData, error }) {
   const [open, setOpen] = useState(false);
   const dropdownRef = useRef();
 
+  // Fetch tags once
   useEffect(() => {
     axios
       .get("http://127.0.0.1:8000/api/tags/")
@@ -25,24 +26,30 @@ function TagSelect({ formData, setFormData, error }) {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const toggleTag = (id) => {
-    if (formData.tag.includes(id)) {
-      setFormData({ ...formData, tag: formData.tag.filter((t) => t !== id) });
+  const toggleTag = (tagId) => {
+    if (formData.tag_ids.includes(tagId)) {
+      setFormData({
+        ...formData,
+        tag_ids: formData.tag_ids.filter((id) => id !== tagId),
+      });
     } else {
-      setFormData({ ...formData, tag: [...formData.tag, id] });
+      setFormData({
+        ...formData,
+        tag_ids: [...formData.tag_ids, tagId],
+      });
     }
   };
+
+  // Get selected tag names for display
+  const selectedTagNames = formData.tag_ids
+    .map((id) => tags.find((t) => t.id === id)?.name)
+    .filter(Boolean);
 
   return (
     <div className="tag-select-container" ref={dropdownRef}>
       <label>Tags</label>
       <div className="tag-select-input" onClick={() => setOpen(!open)}>
-        {formData.tag.length === 0
-          ? "Select tags"
-          : formData.tag
-              .map((id) => tags.find((t) => t.id === id)?.name)
-              .filter(Boolean)
-              .join(", ")}
+        {selectedTagNames.length === 0 ? "Select tags" : selectedTagNames.join(", ")}
         <span className="arrow">{open ? "▲" : "▼"}</span>
       </div>
 
@@ -52,7 +59,7 @@ function TagSelect({ formData, setFormData, error }) {
             <div key={tag.id} className="tag-option">
               <input
                 type="checkbox"
-                checked={formData.tag.includes(tag.id)}
+                checked={formData.tag_ids.includes(tag.id)}
                 onChange={() => toggleTag(tag.id)}
               />
               <span>{tag.name}</span>

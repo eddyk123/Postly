@@ -200,7 +200,7 @@ export default function TaskDetail({ taskId, onBidSuccess, onClose, hideBackButt
           </div>
           <div className="meta-item">
             <strong>Due Date</strong>
-            <span>{new Date(task.due_date).toLocaleDateString()}</span>
+            <span>{task.due_date ? new Date(task.due_date).toLocaleDateString() : 'N/A'}</span>
           </div>
         </div>
       </div>

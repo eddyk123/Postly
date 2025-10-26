@@ -72,10 +72,10 @@ export default function ReviewsUser() {
         Reviews for <span style={{ textTransform: "none" }}>{username}</span>
       </h2>
 
-      <div className="rev-toolbar" style={{ justifyContent: "space-between" }}>
+      <div className="rev-toolbar">
         <div className="toolbar-left">
           <label className="label">
-            <span>Sort</span>
+            <span className="toolbar-pill">Sort</span>
             <select
               value={sort}
               onChange={(e) => setSearchParams({ sort: e.target.value })}

@@ -19,7 +19,8 @@ export default function AdminTasks() {
   const load = async () => {
     setErr("");
     try {
-      const p = new URLSearchParams(); if (q) p.append("q", q);
+      const p = new URLSearchParams();
+      if (q.trim()) p.append("q", q.trim());
       const { data } = await axios.get(
         `http://127.0.0.1:8000/api/admin/tasks/${p.toString() ? "?" + p.toString() : ""}`,
         authConfig()
@@ -45,25 +46,25 @@ export default function AdminTasks() {
       <h2>Tasks management</h2>
 
       <div className="tool-row">
-        <input className="ipt" placeholder="Search task title/desc/category" value={q} onChange={e=>setQ(e.target.value)} />
-        <button className="btn" onClick={load}>Search</button>
+        <input className="ipt" placeholder="Search task title/desc/poster" value={q} onChange={e=>setQ(e.target.value)} />
+        <button className="admin-btn admin-btn--accent" onClick={load}>Search</button>
       </div>
 
       {err && <div className="alert error">{err}</div>}
 
-      <div className="table">
+      <div className="table table-tasks">
         <div className="tr th">
-          <div>Title</div><div>Description</div><div>Category</div><div>Budget</div><div>Status</div><div>Actions</div>
+          <div>Title</div><div>Description</div><div>Poster (UserID)</div><div>Budget</div><div>Status</div><div>Actions</div>
         </div>
         {items.map(j => (
           <div className="tr" key={j.id}>
             <div className="ellipsis">{j.title || "-"}</div>
             <div className="ellipsis">{j.description || "-"}</div>
-            <div>{j.category || "-"}</div>
+            <div>{j.poster ?? "-"}</div>
             <div>{j.budget ?? "-"}</div>
             <div>{(j.is_approved ? "Approved" : (j.status || "Pending"))}</div>
             <div className="row">
-              <button className="btn danger" onClick={()=>remove(j.id)}>Remove</button>
+              <button className="admin-btn admin-btn--neutral" onClick={()=>remove(j.id)}>Remove</button>
             </div>
           </div>
         ))}

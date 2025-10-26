@@ -22,8 +22,8 @@ import AdminReviews from "./pages/AdminReviews";
 import AdminUsers from "./pages/AdminUsers";
 import NotFound from "./pages/NotFound";
 import RequireAuth from "./pages/RequireAuth";
-import RequireSuperUser from "./pages/RequireSuperUser";
 
+import RequireSuperUser from "./pages/RequireSuperUser";
 
 function App() {
 
@@ -39,14 +39,17 @@ function App() {
        <Route path="register" element={<Register />} />
        <Route path="tasks" element={<Tasks />} /> 
        <Route path="post-task" element={<PostTask />} />
-       <Route path="my-tasks" element={<MyTasks />} />
+
+
+       <Route path="my-tasks" element={<RequireAuth><MyTasks /></RequireAuth>} />
        <Route path="profile" element={<EditProfile />}/>
        <Route path="settings" element={<Settings />}/>
-       <Route path="contracts" element={<MyContracts />} />
+       <Route path="contracts" element={<RequireAuth><MyContracts /></RequireAuth>} />
        <Route path="contracts/:id" element={<ContractDetail />} />
-       <Route path="reviews" element={<ReviewsBrowse />} />
+       <Route path="reviews" element={<RequireAuth><ReviewsBrowse /></RequireAuth>} />
        <Route path="reviews/user/:username" element={<ReviewsUser />} />
        <Route path="reviews/add" element={<ReviewAdd />} />
+
         <Route path="admin" element={
           <RequireSuperUser>
             <AdminShell />
@@ -58,6 +61,7 @@ function App() {
         <Route path="reviews" element={<AdminReviews />} />
         <Route path="users" element={<AdminUsers />} />
       </Route>
+
        <Route path="*" element={<NotFound />} />
      </Route>
    </Routes>

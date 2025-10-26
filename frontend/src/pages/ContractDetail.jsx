@@ -117,7 +117,7 @@ export default function ContractDetail({ contractId }) {
         </div>
         <div className="contract-section">
             <h4>Deadline</h4>
-            <p>{new Date(contract.task.due_date).toLocaleDateString()}</p>
+            <span>{contract.task.due_date ? new Date(contract.task.due_date).toLocaleDateString() : 'N/A'}</span>
         </div>
        </div>
 
