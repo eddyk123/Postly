@@ -114,14 +114,11 @@ class AttachmentSerializer(serializers.ModelSerializer):
         model = Attachment
         fields = ["id", "task", "file"]
 
-class UserSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = CustomUser
-        fields = ('id', 'username', 'first_name', 'last_name', 'profile_photo')
+
 
 class BidSerializer(serializers.ModelSerializer):
 
-    freelancer = UserSerializer(read_only=True)
+    freelancer = CustomUserSerializer(read_only=True)
 
     class Meta:
         model = Bid
@@ -137,7 +134,7 @@ class BidSerializer(serializers.ModelSerializer):
         return value
 
 class NestedTaskSerializer(serializers.ModelSerializer):
-    poster = UserSerializer(read_only=True)
+    poster = CustomUserSerializer(read_only=True)
     bids = BidSerializer(many=True, read_only=True)
 
     class Meta:
@@ -149,7 +146,7 @@ class NestedTaskSerializer(serializers.ModelSerializer):
         )
 
 class ModificationRequestSerializer(serializers.ModelSerializer):
-    requested_by = UserSerializer(read_only=True)
+    requested_by = CustomUserSerializer(read_only=True)
 
     class Meta:
         model = ModificationRequest
@@ -163,8 +160,8 @@ class NestedContractSerializer(serializers.ModelSerializer):
 
 class ServiceContractSerializer(serializers.ModelSerializer):
     task = NestedTaskSerializer(read_only=True)
-    poster = UserSerializer(read_only=True)
-    freelancer = UserSerializer(read_only=True)
+    poster = CustomUserSerializer(read_only=True)
+    freelancer = CustomUserSerializer(read_only=True)
     modification_requests = ModificationRequestSerializer(many=True, read_only=True)
 
     class Meta:
@@ -176,7 +173,7 @@ class ServiceContractSerializer(serializers.ModelSerializer):
         )
 
 class TaskSerializer(serializers.ModelSerializer):
-    poster = UserSerializer(read_only=True)
+    poster = CustomUserSerializer(read_only=True)
     bids = BidSerializer(many=True, read_only=True)
     contract = NestedContractSerializer(read_only=True)
     # For reads: tag objects

@@ -1,3 +1,7 @@
+/**
+ * The following code is not original and has been sourced from the internet.
+ * This component is a direct copy from: https://www.reactbits.dev/backgrounds/liquid-ether
+ */
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import '/src/styles/LiquidEther.css';
