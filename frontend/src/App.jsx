@@ -21,11 +21,9 @@ import AdminTasks from "./pages/AdminTasks";
 import AdminReviews from "./pages/AdminReviews";
 import AdminUsers from "./pages/AdminUsers";
 import NotFound from "./pages/NotFound";
-<<<<<<< Updated upstream
-=======
 import RequireAuth from "./pages/RequireAuth";
 import RequireSuperUser from "./pages/RequireSuperUser";
->>>>>>> Stashed changes
+
 
 function App() {
 
@@ -49,15 +47,6 @@ function App() {
        <Route path="reviews" element={<ReviewsBrowse />} />
        <Route path="reviews/user/:username" element={<ReviewsUser />} />
        <Route path="reviews/add" element={<ReviewAdd />} />
-<<<<<<< Updated upstream
-
-       <Route path="admin" element={<AdminShell />}>
-          <Route path="panel" element={<AdministrationPanel />} />
-          <Route path="tasks" element={<AdminTasks />} />
-          <Route path="reviews" element={<AdminReviews />} />
-          <Route path="users" element={<AdminUsers />} />
-       </Route>
-=======
         <Route path="admin" element={
           <RequireSuperUser>
             <AdminShell />
@@ -69,7 +58,6 @@ function App() {
         <Route path="reviews" element={<AdminReviews />} />
         <Route path="users" element={<AdminUsers />} />
       </Route>
->>>>>>> Stashed changes
        <Route path="*" element={<NotFound />} />
      </Route>
    </Routes>

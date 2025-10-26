@@ -89,18 +89,11 @@ export default function Navbar() {
           <li>
             <NavLink to="/reviews">Reviews</NavLink>
           </li>
-            </>
-          )}
-          {loggedIn && isSuperUser && (
-          <li>
-            <NavLink to="/admin">Admin</NavLink>
-          </li>
-<<<<<<< Updated upstream
-=======
-        )}
-          
-          
->>>>>>> Stashed changes
+          {isSuperUser && (
+                <li>
+                  <NavLink to="/admin/panel">Admin</NavLink>
+                </li>
+              )}
         </ul>
 
         <ul className="nav-right">
