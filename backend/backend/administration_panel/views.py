@@ -223,14 +223,15 @@ class AdminTaskViewSet(mixins.ListModelMixin,
         qs = Task.objects.all().order_by('-id')
         q = self.request.query_params.get('q', '').strip()
         if q:
-            try:
-                qs = qs.filter(
-                    Q(title__icontains=q) |
-                    Q(description__icontains=q) |
-                    Q(category__icontains=q)
-                )
-            except Exception:
-                pass
+            filters = (
+                Q(title__icontains=q) |
+                Q(description__icontains=q) |
+                Q(poster__username__icontains=q) |
+                Q(poster__email__icontains=q)
+            )
+            if hasattr(Task, 'category'):
+                filters |= Q(category__icontains=q)
+            qs = qs.filter(filters)
         return qs
 
     def list(self, request, *args, **kwargs):
