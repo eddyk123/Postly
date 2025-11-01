@@ -15,7 +15,7 @@ export default function PostTask() {
 
     const config = { headers: { Authorization: `Bearer ${token}` } };
 
-    const taskRes = await axios.post("http://127.0.0.1:8000/api/tasks/create/", {
+    const taskRes = await axios.post("/api/tasks/create/", {
       title: formData.title,
       description: formData.description,
       budget: parseFloat(formData.budget),
@@ -34,7 +34,7 @@ export default function PostTask() {
         uploadData.append("task", taskId);
         uploadData.append("file", f);
 
-        await axios.post("http://127.0.0.1:8000/api/attachments/upload/", uploadData, {
+        await axios.post("/api/attachments/upload/", uploadData, {
           headers: { Authorization: `Bearer ${token}`, "Content-Type": "multipart/form-data" },
         });
       }

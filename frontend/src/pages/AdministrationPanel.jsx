@@ -20,7 +20,7 @@ export default function AdministrationPanel() {
             Authorization: `Bearer ${token}`,
           },
         };
-        const res = await axios.get("http://127.0.0.1:8000/api/admin/summary/", config);
+        const res = await axios.get("/api/admin/summary/", config);
         setData(res.data);
       } catch (e) {
         console.error(e);

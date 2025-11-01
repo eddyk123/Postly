@@ -21,7 +21,7 @@ export default function MyTasks() {
       try {
         const token = localStorage.getItem("accessToken");
         const config = { headers: { Authorization: `Bearer ${token}` } };
-        const response = await axios.get("http://127.0.0.1:8000/api/my-tasks/", config);
+        const response = await axios.get("/api/my-tasks/", config);
         setMyTasks(response.data);
       } catch (error) {
         console.error("Error fetching user tasks:", error);
@@ -75,7 +75,7 @@ export default function MyTasks() {
           const uploadData = new FormData();
           uploadData.append("task", selectedTask.id);
           uploadData.append("file", f);
-          await axios.post("http://127.0.0.1:8000/api/attachments/upload/", uploadData, {
+          await axios.post("/api/attachments/upload/", uploadData, {
             headers: {
               Authorization: `Bearer ${token}`,
               "Content-Type": "multipart/form-data",
