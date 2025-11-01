@@ -7,22 +7,13 @@ export default function AdminUsers() {
   const [q, setQ] = useState("");
   const [err, setErr] = useState("");
 
-  const authConfig = () => {
-    const token = localStorage.getItem("accessToken");
-    return {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    };
-  };
-
   const load = async () => {
     setErr("");
     try {
+      // Cookies are sent automatically with axios.defaults.withCredentials = true
       const p = new URLSearchParams(); if (q) p.append("q", q);
       const { data } = await axios.get(
-        `http://127.0.0.1:8000/api/admin/users/${p.toString() ? "?" + p.toString() : ""}`,
-        authConfig()
+        `/api/admin/users/${p.toString() ? "?" + p.toString() : ""}`
       );
       setItems(data || []);
     } catch (e) {
@@ -36,11 +27,8 @@ export default function AdminUsers() {
   const toggleActive = async (u) => {
     const op = u.is_active ? "deactivate" : "activate";
     try {
-      await axios.post(
-        `http://127.0.0.1:8000/api/admin/users/${u.id}/${op}/`,
-        {},
-        authConfig()
-      );
+      // Cookies are sent automatically with axios.defaults.withCredentials = true
+      await axios.post(`/api/admin/users/${u.id}/${op}/`, {});
       load();
     } catch (e) { console.error(e); }
   };
@@ -48,11 +36,8 @@ export default function AdminUsers() {
   const forceLogout = async (u) => {
     if (!confirm("Force logout this user?")) return;
     try {
-      await axios.post(
-        `http://127.0.0.1:8000/api/admin/users/${u.id}/logout/`,
-        {},
-        authConfig()
-      );
+      // Cookies are sent automatically with axios.defaults.withCredentials = true
+      await axios.post(`/api/admin/users/${u.id}/logout/`, {});
       alert("done.");
     } catch (e) { alert("server not support."); }
   };

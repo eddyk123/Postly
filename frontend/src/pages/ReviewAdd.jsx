@@ -28,12 +28,7 @@ export default function ReviewAdd() {
     }
     try {
       setBusy(true);
-      const token = localStorage.getItem("accessToken");
-      const config = {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      };
+      // Cookies are sent automatically with axios.defaults.withCredentials = true
 
       await axios.post(
         "/api/reviews/",
@@ -41,8 +36,7 @@ export default function ReviewAdd() {
           reviewee_username: trimmedUsername,
           rating: Number(rating),
           text,
-        },
-        config
+        }
       );
       setMsg("Review submitted successfully!");
       setText("");

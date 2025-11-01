@@ -16,9 +16,8 @@ export default function BrowseTasks() {
 
   const fetchTasks = async (searchParams = {}) => {
     try {
-      const token = localStorage.getItem("accessToken");
-      const headers = token ? { Authorization: `Bearer ${token}` } : {};
-      const response = await axios.get("/api/tasks/", { headers, params: searchParams });
+      // Cookies are sent automatically with axios.defaults.withCredentials = true
+      const response = await axios.get("/api/tasks/", { params: searchParams });
       setTasks(response.data);
       if (response.data.length === 0) {
         setNoResultsMessage("No tasks found for your search criteria.");

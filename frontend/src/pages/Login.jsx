@@ -34,11 +34,13 @@ export default function Login() {
     setIsLoading(true);
 
     try {
-      const response = await axios.post("/api/login/", formData);
-      const access = response.data.tokens.access;
-      const refresh = response.data.tokens.refresh;
-
-      login(access, refresh, response.data);
+      const response = await axios.post("/api/login/", formData, {
+        withCredentials: true  // Ensure cookies are sent/received
+      });
+      
+      // Tokens are now stored in httpOnly cookies by the backend
+      // Just pass user data to login function
+      login(response.data);
 
       setSuccessMessage("Login Successful!");
       setError(null);

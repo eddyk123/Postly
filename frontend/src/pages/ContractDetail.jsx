@@ -19,10 +19,8 @@ export default function ContractDetail({ contractId }) {
         }
         setLoading(true);
         try {
-          const token = localStorage.getItem("accessToken");
-          const response = await axios.get(`http://127.0.0.1:8000/api/contracts/${contractId}/`, {
-            headers: { Authorization: `Bearer ${token}` },
-          });
+          // Cookies are sent automatically with axios.defaults.withCredentials = true
+          const response = await axios.get(`/api/contracts/${contractId}/`);
           setContract(response.data);
         } catch (err) {
           setError('Failed to load contract. You may not have permission to view this.');
@@ -36,10 +34,8 @@ export default function ContractDetail({ contractId }) {
 
    const handleCreateRequest = async (formData) => {
         try {
-        const token = localStorage.getItem("accessToken");
-        const response = await axios.post(`http://127.0.0.1:8000/api/contracts/${contractId}/requests/`, formData, {
-            headers: { Authorization: `Bearer ${token}` },
-        });
+        // Cookies are sent automatically with axios.defaults.withCredentials = true
+        const response = await axios.post(`/api/contracts/${contractId}/requests/`, formData);
         setContract(prevContract => ({
             ...prevContract,
             modification_requests: [...prevContract.modification_requests, response.data]
@@ -65,11 +61,10 @@ export default function ContractDetail({ contractId }) {
     const handleApproveRequest = async (pendingRequest) => {
         if (!pendingRequest) return;
         try {
-          const token = localStorage.getItem("accessToken");
+          // Cookies are sent automatically with axios.defaults.withCredentials = true
           const response = await axios.patch(
-            `http://127.0.0.1:8000/api/requests/${pendingRequest.id}/`,
-            { status: 'APPROVED' }, 
-            { headers: { Authorization: `Bearer ${token}` } }
+            `/api/requests/${pendingRequest.id}/`,
+            { status: 'APPROVED' }
           );
           setContract(response.data);
         } catch (err) {
@@ -81,11 +76,10 @@ export default function ContractDetail({ contractId }) {
     const handleDenyRequest = async (pendingRequest) => {
         if (!pendingRequest) return;
         try {
-          const token = localStorage.getItem("accessToken");
+          // Cookies are sent automatically with axios.defaults.withCredentials = true
           const response = await axios.patch(
-            `http://127.0.0.1:8000/api/requests/${pendingRequest.id}/`,
-            { status: 'DENIED' }, 
-            { headers: { Authorization: `Bearer ${token}` } }
+            `/api/requests/${pendingRequest.id}/`,
+            { status: 'DENIED' }
           );
           setContract(response.data);
         } catch (err) {

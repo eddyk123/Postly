@@ -27,12 +27,8 @@ function AttachmentInput({ files = [], setFiles, existingFiles = [], setExisting
     if (!window.confirm("Are you sure you want to delete this attachment?")) return;
 
     try {
-      const token = localStorage.getItem("accessToken");
-
-      await axios.delete(
-        `http://127.0.0.1:8000/api/attachments/${fileObj.id}/delete/`,
-        { headers: { Authorization: `Bearer ${token}`, "Content-Type": "multipart/form-data" } }
-      );
+      // Cookies are sent automatically with axios.defaults.withCredentials = true
+      await axios.delete(`/api/attachments/${fileObj.id}/delete/`);
 
       setExistingFiles((prev) => prev.filter((f) => f.id !== fileObj.id));
     } catch (err) {

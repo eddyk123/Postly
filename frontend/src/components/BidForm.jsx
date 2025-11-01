@@ -20,11 +20,10 @@ export default function BidForm({ taskId, onBidSuccess }) {
     }
 
     try {
-      const token = localStorage.getItem("accessToken");
+      // Cookies are sent automatically with axios.defaults.withCredentials = true
       const response = await axios.post(
-        `http://127.0.0.1:8000/api/tasks/${taskId}/bids/`,
-        { price, comment, task: taskId },
-        { headers: { Authorization: `Bearer ${token}` } }
+        `/api/tasks/${taskId}/bids/`,
+        { price, comment, task: taskId }
       );
       onBidSuccess(response.data);
       setPrice("");

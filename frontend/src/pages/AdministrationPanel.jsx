@@ -10,17 +10,10 @@ export default function AdministrationPanel() {
 
 
   useEffect(() => {
-    const t = localStorage.getItem("accessToken");
-    if (!t) { setErr("Please login as an admin."); setLoading(false); return; }
     (async () => {
       try {
-        const token = localStorage.getItem("accessToken");
-        const config = {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        };
-        const res = await axios.get("/api/admin/summary/", config);
+        // Cookies are sent automatically with axios.defaults.withCredentials = true
+        const res = await axios.get("/api/admin/summary/");
         setData(res.data);
       } catch (e) {
         console.error(e);

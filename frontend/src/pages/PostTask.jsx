@@ -10,11 +10,8 @@ export default function PostTask() {
   const [successMessage, setSuccessMessage] = useState(null);
 
   const handlePostTask = async ({ formData, date, files, locationData }) => {
-    const token = localStorage.getItem("accessToken");
-    if (!token) throw new Error("Not authenticated");
-
-    const config = { headers: { Authorization: `Bearer ${token}` } };
-
+    // Cookies are sent automatically with axios.defaults.withCredentials = true
+    
     const taskRes = await axios.post("/api/tasks/create/", {
       title: formData.title,
       description: formData.description,
@@ -24,7 +21,7 @@ export default function PostTask() {
       location: locationData?.location || null,
       latitude: locationData?.latitude || null,
       longitude: locationData?.longitude || null,
-    }, config);
+    });
     
     const taskId = taskRes.data.id;
 
@@ -35,7 +32,7 @@ export default function PostTask() {
         uploadData.append("file", f);
 
         await axios.post("/api/attachments/upload/", uploadData, {
-          headers: { Authorization: `Bearer ${token}`, "Content-Type": "multipart/form-data" },
+          headers: { "Content-Type": "multipart/form-data" },
         });
       }
     }

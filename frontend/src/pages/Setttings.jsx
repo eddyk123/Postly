@@ -6,7 +6,7 @@ import "../styles/Settings.css";
 
 export default function Settings() {
   const navigate = useNavigate();
-  const { isLoading, loggedIn, setLoggedIn, setUsername,username, user } = useContext(AuthContext);
+  const { isLoading, loggedIn, setLoggedIn, setUsername, username, user, logout } = useContext(AuthContext);
 
   useEffect(() => {
     if (isLoading) return;
@@ -19,16 +19,13 @@ export default function Settings() {
     if (!window.confirm("⚠️ Are you sure you want to delete your account? This action cannot be undone.")) return;
 
     try {
-      const token = localStorage.getItem("accessToken");
+      // Cookies are sent automatically with axios.defaults.withCredentials = true
+      await axios.delete("/api/delete-account/");
 
-      await axios.delete("/api/delete-account/", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-
+      // Logout and clear state
       setLoggedIn(false);
       setUsername("");
-      localStorage.removeItem("accessToken");
-      localStorage.removeItem("refreshToken");
+      logout(); // Use logout from context to clear cookies
 
       navigate("/login");
     } catch (error) {
