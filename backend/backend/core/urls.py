@@ -27,4 +27,5 @@ urlpatterns = [
     path('contracts/<int:contract_pk>/requests/', ModificationRequestCreateAPIView.as_view(), name='create-modification-request'),
     path('requests/<int:pk>/', ModificationRequestUpdateAPIView.as_view(), name='update-modification-request'),
     path("verify-address/", GeocodeAddressAPIView.as_view(), name="verify-address"),
+    path("my-tasks/<int:id>/complete/", TaskCompleteAPIView.as_view(), name="my-task-complete"),
 ]
