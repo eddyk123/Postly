@@ -54,7 +54,7 @@ export default function Navbar() {
             Authorization: `Bearer ${accessToken}`,
           },
         };
-        await axios.post("http://127.0.0.1:8000/api/logout/", { refresh: refreshToken }, config);
+        await axios.post("/api/logout/", { refresh: refreshToken }, config);
       }
     } catch (error) {
       console.error("Failed to logout", error.response?.data || error.message);

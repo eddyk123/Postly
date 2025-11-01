@@ -18,7 +18,7 @@ export default function BrowseTasks() {
     try {
       const token = localStorage.getItem("accessToken");
       const headers = token ? { Authorization: `Bearer ${token}` } : {};
-      const response = await axios.get("http://127.0.0.1:8000/api/tasks/", { headers, params: searchParams });
+      const response = await axios.get("/api/tasks/", { headers, params: searchParams });
       setTasks(response.data);
       if (response.data.length === 0) {
         setNoResultsMessage("No tasks found for your search criteria.");

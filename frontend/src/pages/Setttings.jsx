@@ -21,7 +21,7 @@ export default function Settings() {
     try {
       const token = localStorage.getItem("accessToken");
 
-      await axios.delete("http://127.0.0.1:8000/api/delete-account/", {
+      await axios.delete("/api/delete-account/", {
         headers: { Authorization: `Bearer ${token}` },
       });
 

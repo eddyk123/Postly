@@ -16,7 +16,7 @@ export default function MyContracts() {
       const fetchContracts = async () => {
         try {
           const token = localStorage.getItem("accessToken");
-          const response = await axios.get("http://127.0.0.1:8000/api/contracts/", {
+          const response = await axios.get("/api/contracts/", {
             headers: { Authorization: `Bearer ${token}` },
           });
           setContracts(response.data);

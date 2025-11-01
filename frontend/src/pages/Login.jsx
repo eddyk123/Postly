@@ -34,7 +34,7 @@ export default function Login() {
     setIsLoading(true);
 
     try {
-      const response = await axios.post("http://127.0.0.1:8000/api/login/", formData);
+      const response = await axios.post("/api/login/", formData);
       const access = response.data.tokens.access;
       const refresh = response.data.tokens.refresh;
 

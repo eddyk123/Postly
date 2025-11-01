@@ -37,7 +37,7 @@ export default function LocationInput({ onLocationVerified, error, initialVerifi
     try {
       const token = localStorage.getItem("accessToken");
       const response = await axios.post(
-        "http://127.0.0.1:8000/api/verify-address/",
+        "/api/verify-address/",
         { address },
         { headers: { Authorization: `Bearer ${token}` } }
       );

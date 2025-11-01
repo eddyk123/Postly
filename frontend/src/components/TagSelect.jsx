@@ -10,7 +10,7 @@ function TagSelect({ formData, setFormData, error }) {
   // Fetch tags once
   useEffect(() => {
     axios
-      .get("http://127.0.0.1:8000/api/tags/")
+      .get("/api/tags/")
       .then((res) => setTags(res.data))
       .catch((err) => console.error("Error fetching tags:", err));
   }, []);
