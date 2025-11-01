@@ -46,8 +46,8 @@ export default function AdminTasks() {
       <h2>Tasks management</h2>
 
       <div className="tool-row">
-        <input className="ipt" placeholder="Search task title/desc/poster" value={q} onChange={e=>setQ(e.target.value)} />
-        <button className="admin-btn admin-btn--accent" onClick={load}>Search</button>
+        <input className="ipt admin-tasks-search-input" placeholder="Search task title/desc/poster(id)" value={q} onChange={e=>setQ(e.target.value)} />
+        <button className="admin-btn admin-btn--accent admin-tasks-search-btn" onClick={load}>Search</button>
       </div>
 
       {err && <div className="alert error">{err}</div>}

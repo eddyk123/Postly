@@ -305,3 +305,12 @@
 .c-completed { background: var(--c-completed); }
 .c-ongoing   { background: var(--c-ongoing); }
 .c-pending   { background: var(--c-pending); }
+
+.admin-tasks-search-input {
+  width: 500px;
+}
+
+.admin-tasks-search-btn {
+  padding-left: 10px;
+  padding-right: 10px;
+}

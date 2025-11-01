@@ -453,3 +453,32 @@ class GeocodeAddressAPIView(APIView):
 		except requests.exceptions.RequestException as e:
 			return Response({'error': f'Could not connect to geocoding service.'},
 	status=status.HTTP_503_SERVICE_UNAVAILABLE)
+        
+
+class TaskCompleteAPIView(APIView):
+    #complete task view
+    permission_classes = [IsAuthenticated]
+
+    def patch(self, request, id=None):
+        try:
+            task = Task.objects.get(id=id)
+        except Task.DoesNotExist:
+            return Response({'error': 'Task not found.'}, status=status.HTTP_404_NOT_FOUND)
+
+        if task.poster != request.user:
+            raise PermissionDenied("You can only complete your own tasks.")
+
+        if task.status != 'ASSIGNED':
+            return Response({'error': 'Only assigned tasks can be completed.'},
+    status=status.HTTP_400_BAD_REQUEST)
+        
+        if hasattr(task, 'contract'):
+            contract = task.contract
+            contract.modification_requests.filter(status='PENDING').update(status='DENIED')
+            contract.status = 'COMPLETED'
+            contract.save()
+            
+        task.status = 'COMPLETED'
+        task.save()
+        serializer = TaskSerializer(task)
+        return Response(serializer.data, status=status.HTTP_200_OK)

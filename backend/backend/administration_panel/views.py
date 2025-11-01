@@ -225,10 +225,11 @@ class AdminTaskViewSet(mixins.ListModelMixin,
         if q:
             filters = (
                 Q(title__icontains=q) |
-                Q(description__icontains=q) |
-                Q(poster__username__icontains=q) |
-                Q(poster__email__icontains=q)
+                Q(description__icontains=q) 
+                |Q(poster__email__icontains=q)
             )
+            if q.isdigit():
+                filters |= Q(poster_id=q)
             if hasattr(Task, 'category'):
                 filters |= Q(category__icontains=q)
             qs = qs.filter(filters)

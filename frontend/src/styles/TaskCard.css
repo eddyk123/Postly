@@ -104,9 +104,14 @@
   color: #c0151d; /* Dark Red */
 }
 
+.task-list .status-badge.completed {
+  background-color: #e3f2fd;
+  color: #1565c0;
+}
+
 .task-list .status-badge.cancelled {
-  background-color: #494848; /* Grey*/
-  color: #000000; /* Black */
+  background-color: #f8d7da;
+  color: #721c24;
 }
 
 .task-list .due-date {
