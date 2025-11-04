@@ -14,7 +14,21 @@ from django.shortcuts import get_object_or_404
 from rest_framework.exceptions import PermissionDenied, ValidationError, AuthenticationFailed
 import requests
 
+from django.http import JsonResponse
+
 from .throttles import LoginThrottle
+
+def custom_404(request, exception):
+    return JsonResponse({
+        'error': 'Not Found',
+        'message': 'The requested resource was not found.'
+    }, status=404)
+
+def custom_500(request):
+    return JsonResponse({
+        'error': 'Internal Server Error',
+        'message': 'An unexpected error occurred. Please try again later.'
+    }, status=500)
 
 # registration logic
 class UserRegistrationAPIView(GenericAPIView):
