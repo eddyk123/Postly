@@ -35,11 +35,10 @@ export default function LocationInput({ onLocationVerified, error, initialVerifi
     setVerifiedLocation(null);
 
     try {
-      const token = localStorage.getItem("accessToken");
+      // Cookies are sent automatically with axios.defaults.withCredentials = true
       const response = await axios.post(
         "/api/verify-address/",
-        { address },
-        { headers: { Authorization: `Bearer ${token}` } }
+        { address }
       );
 
       setVerifiedLocation(response.data);

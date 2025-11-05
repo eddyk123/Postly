@@ -5,11 +5,9 @@ import { useNavigate } from "react-router-dom";
 import "../styles/Profile.css";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 
-const BACKEND_URL = "http://127.0.0.1:8000";
-
 export default function EditProfile() {
   const navigate = useNavigate();
-  const { loggedIn, token, isLoading } = useContext(AuthContext);
+  const { loggedIn, isLoading } = useContext(AuthContext);
   const [successMessage, setSuccessMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const {username, setUsername, user, setUser} = useContext(AuthContext);
@@ -34,11 +32,10 @@ export default function EditProfile() {
       navigate("/");
       return;
     }
-    if (loggedIn && token) {
+    if (loggedIn) {
+      // Cookies are sent automatically with axios.defaults.withCredentials = true
       axios
-        .get(`${BACKEND_URL}/api/user/`, {
-          headers: { Authorization: `Bearer ${token}` },
-        })
+        .get("/api/user/")
         .then((res) => {
           const profilePhotoUrl = res.data.profile_photo || null;
           setFormData({
@@ -61,7 +58,7 @@ export default function EditProfile() {
         });
     }
     // cleanup for success/error handled in the places where they are set
-  }, [loggedIn, navigate, token, isLoading]);
+  }, [loggedIn, navigate, isLoading]);
 
   // clear messages after shown
   useEffect(() => {
@@ -125,9 +122,9 @@ export default function EditProfile() {
     }
 
     try {
-      const response = await axios.put(`${BACKEND_URL}/api/update/`, updateData, {
+      // Cookies are sent automatically with axios.defaults.withCredentials = true
+      const response = await axios.put("/api/update/", updateData, {
         headers: {
-          Authorization: `Bearer ${token}`,
           "Content-Type": "multipart/form-data",
         },
       });

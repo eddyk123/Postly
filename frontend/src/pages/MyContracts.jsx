@@ -15,10 +15,8 @@ export default function MyContracts() {
    useEffect(() => {
       const fetchContracts = async () => {
         try {
-          const token = localStorage.getItem("accessToken");
-          const response = await axios.get("/api/contracts/", {
-            headers: { Authorization: `Bearer ${token}` },
-          });
+          // Cookies are sent automatically with axios.defaults.withCredentials = true
+          const response = await axios.get("/api/contracts/");
           setContracts(response.data);
         } catch (error) {
           console.error("Error fetching contracts:", error);

@@ -3,6 +3,7 @@ from rest_framework.generics import *
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from .serializers import *
 from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework_simplejwt.views import TokenRefreshView as BaseTokenRefreshView
 from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.views import APIView
@@ -13,6 +14,7 @@ from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from rest_framework.exceptions import PermissionDenied, ValidationError, AuthenticationFailed
 import requests
+from rest_framework_simplejwt.serializers import TokenRefreshSerializer
 
 from django.http import JsonResponse
 
@@ -41,9 +43,33 @@ class UserRegistrationAPIView(GenericAPIView):
         user = serializer.save()
         token = RefreshToken.for_user(user)
         data = serializer.data
-        data["tokens"] = {"refresh":str(token),
-                          "access": str(token.access_token)}
-        return Response(data, status= status.HTTP_201_CREATED)
+        
+        # Create response
+        response = Response(data, status=status.HTTP_201_CREATED)
+        
+        # Set httpOnly cookies for security
+        response.set_cookie(
+            'access_token',
+            str(token.access_token),
+            max_age=60*5,  # 1 minute (matches ACCESS_TOKEN_LIFETIME)
+            httponly=True,
+            samesite='Lax',
+            secure=False,  # Set to True in production with HTTPS
+            path='/',
+            domain=None  # Let browser set domain based on request origin (works with proxy)
+        )
+        response.set_cookie(
+            'refresh_token',
+            str(token),
+            max_age=60*60*24,  # 10 minutes (matches REFRESH_TOKEN_LIFETIME)
+            httponly=True,
+            samesite='Lax',
+            secure=False,  # Set to True in production with HTTPS
+            path='/',
+            domain=None  # Let browser set domain based on request origin (works with proxy)
+        )
+        
+        return response
 
 # api dealing with login
 class UserLoginAPIView(GenericAPIView):
@@ -86,8 +112,31 @@ class UserLoginAPIView(GenericAPIView):
         serializer = CustomUserSerializer(user)
         token = RefreshToken.for_user(user)
         data = serializer.data
-        data["tokens"] = {"refresh":str(token),  
-                          "access": str(token.access_token)}
+        
+        # Create response
+        response = Response(data, status=status.HTTP_200_OK)
+        
+        # Set httpOnly cookies for security
+        response.set_cookie(
+            'access_token',
+            str(token.access_token),
+            max_age=60*60*24,  # 1 minute (matches ACCESS_TOKEN_LIFETIME)
+            httponly=True,
+            samesite='Lax',
+            secure=False,  # Set to True in production with HTTPS
+            path='/',
+            domain=None  # Let browser set domain based on request origin (works with proxy)
+        )
+        response.set_cookie(
+            'refresh_token',
+            str(token),
+            max_age=60*60*24 ,  # 10 minutes (matches REFRESH_TOKEN_LIFETIME)
+            httponly=True,
+            samesite='Lax',
+            secure=False,  # Set to True in production with HTTPS
+            path='/',
+            domain=None  # Let browser set domain based on request origin (works with proxy)
+        )
         
         #reset throttle
         for throttle in self.get_throttles():
@@ -99,19 +148,93 @@ class UserLoginAPIView(GenericAPIView):
         user.failed_login_attempts = 0
         user.save(update_fields=["failed_login_attempts"])
 
-        return Response(data, status=status.HTTP_200_OK)
+        return response
     
 class UserLogoutAPIView(GenericAPIView):
-    permission_classes = (IsAuthenticated,)
+    # Allow logout without authentication to avoid 401 loops
+    permission_classes = (AllowAny,)
     
     def post(self, request, *args, **kwargs):
         try:
-            refresh_token = request.data["refresh"]
-            token = RefreshToken(refresh_token)
-            token.blacklist()
-            return Response(status=status.HTTP_205_RESET_CONTENT)
+            # Try to get refresh token from cookie first, then request body
+            refresh_token = request.COOKIES.get('refresh_token') or request.data.get("refresh")
+            if refresh_token:
+                try:
+                    token = RefreshToken(refresh_token)
+                    token.blacklist()
+                except Exception:
+                    # Token might be invalid, but we still want to clear cookies
+                    pass
+            
+            # Clear cookies and return response
+            response = Response(status=status.HTTP_205_RESET_CONTENT)
+            response.delete_cookie('access_token')
+            response.delete_cookie('refresh_token')
+            return response
         except Exception as e:
-            return Response(status= status.HTTP_400_BAD_REQUEST)
+            # Even if blacklist fails, clear cookies
+            response = Response(status=status.HTTP_205_RESET_CONTENT)
+            response.delete_cookie('access_token')
+            response.delete_cookie('refresh_token')
+            return response
+
+class TokenRefreshView(BaseTokenRefreshView):
+    """
+    Custom token refresh view that sets httpOnly cookies instead of returning JSON
+    """
+    def post(self, request, *args, **kwargs):
+        # Get refresh token from cookie or request body
+        refresh_token = request.COOKIES.get('refresh_token') or request.data.get('refresh')
+        if not refresh_token:
+            return Response(
+                {"detail": "Refresh token not found"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        # Use serializer manually with refresh token
+        serializer = TokenRefreshSerializer(data={'refresh': refresh_token})
+        try:
+            serializer.is_valid(raise_exception=True)
+        except Exception as e:
+            # Refresh token is invalid or expired - clear cookies
+            response = Response({"detail": str(e)}, status=status.HTTP_401_UNAUTHORIZED)
+            response.delete_cookie('access_token')
+            response.delete_cookie('refresh_token')
+            return response
+
+        # Extract tokens
+        access_token = serializer.validated_data.get('access')
+        new_refresh_token = serializer.validated_data.get('refresh')
+
+        # Prepare response
+        response = Response({"message": "Tokens refreshed successfully"}, status=status.HTTP_200_OK)
+
+        # Set cookies
+        if access_token:
+            response.set_cookie(
+                'access_token',
+                access_token,
+                max_age=60*5,  # 1 minute (matches ACCESS_TOKEN_LIFETIME)
+                httponly=True,
+                samesite='Lax',
+                secure=False,
+                path='/',
+                domain=None
+            )
+
+        if new_refresh_token:
+            response.set_cookie(
+                'refresh_token',
+                new_refresh_token,
+                max_age=60*60*24,  # 10 minutes (matches REFRESH_TOKEN_LIFETIME)
+                httponly=True,
+                samesite='Lax',
+                secure=False,
+                path='/',
+                domain=None
+            )
+
+        return response
 
 class UserInfoAPIView(RetrieveAPIView):
     #if not authenicated this code will not run

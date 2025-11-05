@@ -20,15 +20,8 @@ export default function TaskDetail({ taskId, onBidSuccess, onClose, hideBackButt
     const fetchTask = async () => {
       setLoading(true);
       try {
-        const token = localStorage.getItem("accessToken");
-        const headers = {};
-        if (token){
-          headers.Authorization = `Bearer ${token}`;
-        }
-        const response = await axios.get(
-          `http://127.0.0.1:8000/api/tasks/${taskId}/`,
-          { headers }
-        );
+        // Cookies are sent automatically with axios.defaults.withCredentials = true
+        const response = await axios.get(`/api/tasks/${taskId}/`);
         setTask(response.data);
         setError("");
       } catch (err) {
@@ -58,10 +51,8 @@ export default function TaskDetail({ taskId, onBidSuccess, onClose, hideBackButt
     }
 
     try {
-      const token = localStorage.getItem("accessToken");
-      await axios.delete(`http://127.0.0.1:8000/api/bids/${bidId}/`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      // Cookies are sent automatically with axios.defaults.withCredentials = true
+      await axios.delete(`/api/bids/${bidId}/`);
 
       setTask(prevTask => ({
         ...prevTask,
@@ -75,10 +66,8 @@ export default function TaskDetail({ taskId, onBidSuccess, onClose, hideBackButt
 
   const handleUpdateBid = async (bidId, updatedData) => {
     try {
-      const token = localStorage.getItem("accessToken");
-      const response = await axios.patch(`http://127.0.0.1:8000/api/bids/${bidId}/`, updatedData, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      // Cookies are sent automatically with axios.defaults.withCredentials = true
+      const response = await axios.patch(`/api/bids/${bidId}/`, updatedData);
 
       setTask(prevTask => ({
         ...prevTask,
@@ -99,10 +88,8 @@ export default function TaskDetail({ taskId, onBidSuccess, onClose, hideBackButt
     }
 
     try {
-      const token = localStorage.getItem("accessToken");
-      const response = await axios.post(`http://127.0.0.1:8000/api/bids/${bidId}/accept/`, {}, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      // Cookies are sent automatically with axios.defaults.withCredentials = true
+      const response = await axios.post(`/api/bids/${bidId}/accept/`, {});
 
       setTask(prevTask => ({
         ...prevTask,

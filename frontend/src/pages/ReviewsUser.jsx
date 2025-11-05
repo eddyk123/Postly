@@ -25,15 +25,9 @@ export default function ReviewsUser() {
         if (sort === "rating") {
           params.append("sort", "rating");
         }
-        const token = localStorage.getItem("accessToken");
-        const config = {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        };
+        // Cookies are sent automatically with axios.defaults.withCredentials = true
         const { data } = await axios.get(
-          `http://127.0.0.1:8000/api/reviews/?${params.toString()}`,
-          config
+          `/api/reviews/?${params.toString()}`
         );
         setItems(Array.isArray(data) ? data : []);
         setPage(1);

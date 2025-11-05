@@ -44,24 +44,10 @@ export default function Navbar() {
   };
 
   const handleLogout = async () => {
-    try {
-      const accessToken = localStorage.getItem("accessToken");
-      const refreshToken = localStorage.getItem("refreshToken");
-
-      if (accessToken && refreshToken) {
-        const config = {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-        };
-        await axios.post("/api/logout/", { refresh: refreshToken }, config);
-      }
-    } catch (error) {
-      console.error("Failed to logout", error.response?.data || error.message);
-    } finally {
-      logout();
-      setIsProfileDropdownOpen(false);
-    }
+    // logout() in AuthContext already handles calling the logout endpoint
+    // Cookies are sent automatically with axios.defaults.withCredentials = true
+    logout();
+    setIsProfileDropdownOpen(false);
   };
 
   return (

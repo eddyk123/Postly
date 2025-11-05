@@ -19,9 +19,8 @@ export default function MyTasks() {
 
     const fetchMyTasks = async () => {
       try {
-        const token = localStorage.getItem("accessToken");
-        const config = { headers: { Authorization: `Bearer ${token}` } };
-        const response = await axios.get("/api/my-tasks/", config);
+        // Cookies are sent automatically with axios.defaults.withCredentials = true
+        const response = await axios.get("/api/my-tasks/");
         setMyTasks(response.data);
       } catch (error) {
         console.error("Error fetching user tasks:", error);
@@ -52,11 +51,10 @@ export default function MyTasks() {
 
   const handleFormSubmit = async ({ formData, date, files, locationData }) => {
     try {
-      const token = localStorage.getItem("accessToken");
-      const config = { headers: { Authorization: `Bearer ${token}` } };
+      // Cookies are sent automatically with axios.defaults.withCredentials = true
       console.log(formData);
       const response = await axios.put(
-        `http://127.0.0.1:8000/api/my-tasks/${selectedTask.id}/`,
+        `/api/my-tasks/${selectedTask.id}/`,
         {
           title: formData.title,
           description: formData.description,
@@ -66,8 +64,7 @@ export default function MyTasks() {
           location: locationData?.location || null,
           latitude: locationData?.latitude || null,
           longitude: locationData?.longitude || null,
-        },
-        config
+        }
       );
 
       if (files.length > 0) {
@@ -76,10 +73,7 @@ export default function MyTasks() {
           uploadData.append("task", selectedTask.id);
           uploadData.append("file", f);
           await axios.post("/api/attachments/upload/", uploadData, {
-            headers: {
-              Authorization: `Bearer ${token}`,
-              "Content-Type": "multipart/form-data",
-            },
+            headers: { "Content-Type": "multipart/form-data" },
           });
         }
       }
@@ -95,11 +89,8 @@ export default function MyTasks() {
     if (!window.confirm("Are you sure you want to delete this task?")) return;
 
     try {
-      const token = localStorage.getItem("accessToken");
-      await axios.delete(
-        `http://127.0.0.1:8000/api/my-tasks/${selectedTask.id}/`,
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
+      // Cookies are sent automatically with axios.defaults.withCredentials = true
+      await axios.delete(`/api/my-tasks/${selectedTask.id}/`);
       setMyTasks((prev) => prev.filter((t) => t.id !== selectedTask.id));
       setSelectedTask(null);
       setIsEditing(false);
@@ -113,11 +104,10 @@ export default function MyTasks() {
     if (!window.confirm("Mark this task as completed?")) return;
 
     try {
-      const token = localStorage.getItem("accessToken");
+      // Cookies are sent automatically with axios.defaults.withCredentials = true
       const response = await axios.patch(
-        `http://127.0.0.1:8000/api/my-tasks/${selectedTask.id}/complete/`,
-        {},
-        { headers: { Authorization: `Bearer ${token}` } }
+        `/api/my-tasks/${selectedTask.id}/complete/`,
+        {}
       );
       handleTaskUpdate(response.data);
     } catch (err) {
