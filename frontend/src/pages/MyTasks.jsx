@@ -52,7 +52,7 @@ export default function MyTasks() {
   const handleFormSubmit = async ({ formData, date, files, locationData }) => {
     try {
       // Cookies are sent automatically with axios.defaults.withCredentials = true
-      console.log(formData);
+      
       const response = await axios.put(
         `/api/my-tasks/${selectedTask.id}/`,
         {
