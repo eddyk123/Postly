@@ -27,7 +27,6 @@ export default function Register() {
 
     try {
       const response = await axios.post("/api/register/", formData);
-      console.log("Success!", response.data);
       setSuccessMessage("Registration Successful!");
       setError(null);
 
@@ -35,7 +34,7 @@ export default function Register() {
         navigate("/login");
       }, 3000);
     } catch (error) {
-      console.log("Error during registration!", error.response?.data);
+  
       if (error.response && error.response.data) {
         Object.keys(error.response.data).forEach((field) => {
           const errorMessages = error.response.data[field];

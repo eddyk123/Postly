@@ -47,7 +47,7 @@ export default function Login() {
 
       navigate("/");
     } catch (error) {
-      console.log("Error during Login!", error.response?.data);
+   
       if (error.response && error.response.data) {
         if (error.response.data.detail) {
           setError(error.response.data.detail);
