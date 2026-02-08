@@ -12,6 +12,18 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 
 from pathlib import Path
 from datetime import timedelta
+import os
+
+from dotenv import load_dotenv
+
+load_dotenv()  # loads .env from project root
+
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY")
+if not SECRET_KEY:
+    raise RuntimeError(
+        "DJANGO_SECRET_KEY is not set. "
+        "Create a .env file (see .env.example)."
+    )
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -23,7 +35,7 @@ MEDIA_ROOT = BASE_DIR / 'profile_photos'
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-xmu2h2-rw9!ik=8=vnmp&h3m3%(bh5^b2b(8tpsttkmjt^ey%*'
+
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False

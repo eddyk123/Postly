@@ -2,14 +2,51 @@
 
 ## Overview
 This project is a web application serving as an online marketplace for users to outsource everyday tasks.
+
 - All users can browse and search open tasks.
 - Users can login/sign up to: manage their profile, post tasks, manage their tasks, bid or accept bids, view ongoing contracts, and review other users after task completion.
 - Admins can view site analytics and manage users and tasks.
 
+---
+
 ## Running
 
-### Create a virtual environment:
-```shell
+### 1. Create a `.env` file
+
+Copy the example file:
+
+```bash
+cp .env.example .env   # macOS/Linux
+# OR
+copy .env.example .env # Windows
+```
+
+Open `.env` and replace the secret key.
+
+### 2. Generate a Django secret key
+
+Run:
+
+```bash
+python - <<EOF
+from django.core.management.utils import get_random_secret_key
+print(get_random_secret_key())
+EOF
+```
+
+Copy the generated key into `.env`:
+
+```
+DJANGO_SECRET_KEY="paste_your_generated_key_here"
+```
+
+
+
+---
+
+### 3. Create a virtual environment
+
+```bash
 python3 -m venv venv
 
 source venv/bin/activate  # macOS/Linux
@@ -17,58 +54,87 @@ source venv/bin/activate  # macOS/Linux
 venv\Scripts\activate     # Windows
 ```
 
-### Install dependencies:
-```shell
+---
+
+### 4. Install dependencies
+
+```bash
 pip install -r requirements.txt
 
 cd frontend
-
-npm install  # Install Node.js at https://nodejs.org/en/download
+npm install
 ```
 
-### To Run:
-```shell
+👉 Install Node.js if needed: https://nodejs.org/en/download
+
+---
+
+### 5. Run the application
+
+```bash
 # Run backend
 cd backend/backend
-
 python3 manage.py runserver
+```
 
-# Run frontend (on another window)
+Open another terminal:
+
+```bash
+# Run frontend
 cd frontend
-
 npm run dev
 ```
 
+---
+
 ## Testing
 
-### Test Coverage:
-```shell
+### Test Coverage
+
+```bash
 cd backend/backend
-
 coverage run manage.py test
-
 coverage html
 ```
-Open `backend/htmlcov/index.html` in your browser.  
 
-For Chrome: Right-click, copy path, and paste into the browser.  
-For Safari: Right-click, reveal in finder, and double-click the file.
+Open:
 
-### To access Django's admin page:
-Run the backend. Go to http://127.0.0.1:8000/admin in your browser.  
-Email: `admin@gmail.com`. 
+```
+backend/htmlcov/index.html
+```
+
+in your browser.
+
+---
+
+### Django Admin
+
+Run the backend and go to:
+
+```
+http://127.0.0.1:8000/admin
+```
+
+Email: `admin@gmail.com`  
 Password: `test`
 
+---
+
 ## Known Issues
+
 - The button to mark an assigned task as completed by the poster does not work.
+
+---
 
 ## API Documentation
 
 ### 1. Authentication & User Management
 
 #### Register User
-POST `/register/`  
+POST `/register/`
+
 Request Body:
+
 ```json
 {
   "username": "john_doe",
@@ -77,7 +143,9 @@ Request Body:
   "password2": "securePassword123"
 }
 ```
+
 Response (201 Created):
+
 ```json
 {
   "id": 1,
@@ -89,15 +157,19 @@ Response (201 Created):
 ---
 
 #### Login User
-POST `/login/`  
+POST `/login/`
+
 Request Body:
+
 ```json
 {
   "email": "john@example.com",
   "password": "securePassword123"
 }
 ```
+
 Response (200 OK):
+
 ```json
 {
   "access": "access_token_here",
@@ -108,26 +180,33 @@ Response (200 OK):
 ---
 
 #### Logout User
-POST `/logout/`  
+POST `/logout/`
+
 Request Body:
+
 ```json
 {
   "refresh": "refresh_token_here"
 }
 ```
+
 Response (204 No Content)
 
 ---
 
 #### Refresh Token
-POST `/token/refresh/`  
+POST `/token/refresh/`
+
 Request Body:
+
 ```json
 {
   "refresh": "refresh_token_here"
 }
 ```
+
 Response (200 OK):
+
 ```json
 {
   "access": "new_access_token_here"
@@ -137,9 +216,16 @@ Response (200 OK):
 ---
 
 #### Get User Info
-GET `/user/`  
-Headers: `Authorization: Bearer <access_token>`  
+GET `/user/`
+
+Headers:
+
+```
+Authorization: Bearer <access_token>
+```
+
 Response (200 OK):
+
 ```json
 {
   "id": 1,
@@ -153,9 +239,16 @@ Response (200 OK):
 ---
 
 #### Update User
-PUT `/update/`  
-Headers: `Authorization: Bearer <access_token>`  
+PUT `/update/`
+
+Headers:
+
+```
+Authorization: Bearer <access_token>
+```
+
 Request Body:
+
 ```json
 {
   "username": "john_updated",
@@ -166,7 +259,9 @@ Request Body:
   "password_confirm": "NewStrongPassword123"
 }
 ```
+
 Response (200 OK):
+
 ```json
 {
   "username": "john_updated",
@@ -179,8 +274,14 @@ Response (200 OK):
 ---
 
 #### Delete Account
-DELETE `/delete-account/`  
-Headers: `Authorization: Bearer <access_token>`  
+DELETE `/delete-account/`
+
+Headers:
+
+```
+Authorization: Bearer <access_token>
+```
+
 Response (204 No Content)
 
 ---
@@ -188,8 +289,10 @@ Response (204 No Content)
 ### 2. Tasks
 
 #### List All Tasks
-GET `/tasks/`  
+GET `/tasks/`
+
 Response (200 OK):
+
 ```json
 [
   {
@@ -210,9 +313,16 @@ Response (200 OK):
 ---
 
 #### Create Task
-POST `/tasks/create/`  
-Headers: `Authorization: Bearer <access_token>`  
+POST `/tasks/create/`
+
+Headers:
+
+```
+Authorization: Bearer <access_token>
+```
+
 Request Body:
+
 ```json
 {
   "title": "Fix plumbing",
@@ -225,7 +335,9 @@ Request Body:
   "tag_ids": [1, 2]
 }
 ```
+
 Response (201 Created):
+
 ```json
 {
   "id": 1,
@@ -243,8 +355,10 @@ Response (201 Created):
 ---
 
 #### Task Detail
-GET `/tasks/<id>/`  
+GET `/tasks/<id>/`
+
 Response (200 OK):
+
 ```json
 {
   "id": 1,
@@ -262,9 +376,16 @@ Response (200 OK):
 ---
 
 #### List My Tasks
-GET `/my-tasks/`  
-Headers: `Authorization: Bearer <access_token>`  
+GET `/my-tasks/`
+
+Headers:
+
+```
+Authorization: Bearer <access_token>
+```
+
 Response (200 OK):
+
 ```json
 [
   {
@@ -282,14 +403,23 @@ Response (200 OK):
 ### 3. Attachments
 
 #### Upload Attachment
-POST `/attachments/upload/`  
-Headers: `Authorization: Bearer <access_token>`  
-Request: Multipart form-data
+POST `/attachments/upload/`
+
+Headers:
+
+```
+Authorization: Bearer <access_token>
+```
+
+Multipart form-data:
+
 ```
 task: 1
 file: attachment.pdf
 ```
+
 Response (201 Created):
+
 ```json
 {
   "id": 1,
@@ -301,8 +431,8 @@ Response (201 Created):
 ---
 
 #### Delete Attachment
-DELETE `/attachments/<pk>/delete/`  
-Headers: `Authorization: Bearer <access_token>`  
+DELETE `/attachments/<pk>/delete/`
+
 Response (204 No Content)
 
 ---
@@ -310,103 +440,10 @@ Response (204 No Content)
 ### 4. Tags
 
 #### List Tags
-GET `/tags/`  
+GET `/tags/`
+
 Response (200 OK):
+
 ```json
 [
-  {"id": 1, "name": "Plumbing"},
-  {"id": 2, "name": "Electrical"}
-]
-```
-
----
-
-### 5. Bids
-
-#### Create Bid
-POST `/tasks/<task_pk>/bids/`  
-Headers: `Authorization: Bearer <access_token>`  
-Request Body:
-```json
-{
-  "price": 120.0,
-  "comment": "I can complete this task in 2 days."
-}
-```
-Response (201 Created):
-```json
-{
-  "id": 1,
-  "task": 1,
-  "freelancer": {
-    "id": 2,
-    "username": "freelancer_user",
-    "first_name": "Jane",
-    "last_name": "Doe",
-    "profile_photo": "https://example.com/media/freelancer.jpg"
-  },
-  "price": 120.0,
-  "comment": "I can complete this task in 2 days.",
-  "created_at": "2025-10-26T10:00:00Z"
-}
-```
-
----
-
-### 6. Contracts
-
-#### List Contracts
-GET `/contracts/`  
-Headers: `Authorization: Bearer <access_token>`  
-Response (200 OK):
-```json
-[
-  {"id": 1, "task": 1, "accepted_bid": 1, "status": "active"}
-]
-```
-
----
-
-#### Create Modification Request
-POST `/contracts/<contract_pk>/requests/`  
-Headers: `Authorization: Bearer <access_token>`  
-Request Body:
-```json
-{
-  "description": "Request to extend the delivery date by 2 days"
-}
-```
-Response (201 Created):
-```json
-{
-  "id": 1,
-  "contract": 1,
-  "description": "Request to extend the delivery date by 2 days",
-  "status": "pending",
-  "requested_by": {
-    "id": 2,
-    "username": "freelancer_user"
-  }
-}
-```
-
----
-
-### 7. Address Verification
-
-#### Verify Address
-POST `/verify-address/`  
-Request Body:
-```json
-{
-  "address": "1600 Amphitheatre Parkway, Mountain View, CA"
-}
-```
-Response (200 OK):
-```json
-{
-  "latitude": 37.4221,
-  "longitude": -122.0841,
-  "formatted_address": "1600 Amphitheatre Pkwy, Mountain View, CA 94043, USA"
-}
-```
+  {"id":
